@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Baby Crib · Flex Mode</title>
+  <style>
+    :root { --ink:#240f1b; --purple:#552c95; --lavender:#c8bdff; --paper:#f9f7f5; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html,body { margin:0; width:100%; min-height:100%; background:#e9e7ec; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif; color:var(--ink); }
+    body { display:grid; place-items:center; min-height:100vh; min-height:100svh; padding:24px; overflow:hidden; }
+    button { font:inherit; color:inherit; border:0; cursor:pointer; }
+    .phone { position:relative; width:402px; height:874px; flex:none; overflow:hidden; border-radius:32px; background:var(--paper); box-shadow:0 28px 80px rgba(40,25,60,.2); transform-origin:center; }
+    .phone::before { content:""; position:absolute; z-index:0; left:50%; top:-214px; width:444px; height:444px; transform:translateX(-50%); border-radius:50%; background:#c8bdff; filter:blur(50px); }
+    .status { position:absolute; z-index:3; inset:0 0 auto; height:54px; }
+    .time { position:absolute; left:42px; top:23px; font-size:17px; line-height:20px; font-weight:650; }
+    .levels { position:absolute; right:31px; top:25px; display:flex; gap:7px; align-items:center; }
+    .levels img { display:block; object-fit:contain; }
+    .levels .cell { width:19px; } .levels .wifi { width:17px; } .levels .battery { width:27px; }
+    .header { position:absolute; z-index:3; top:54px; left:0; right:0; height:68px; display:grid; grid-template-columns:64px 1fr 64px; align-items:center; padding:0 16px; }
+    .header-title { text-align:center; font-size:17px; font-weight:520; }
+    .circle-btn { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.52); transition:.18s ease; }
+    .circle-btn:active { transform:scale(.94); background:rgba(255,255,255,.8); }
+    .circle-btn:last-child { justify-self:end; }
+    .icon { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+    .monitor { position:absolute; z-index:2; top:122px; left:0; right:0; height:217px; overflow:hidden; background:#302b33; }
+    .monitor-image { width:100%; height:100%; display:block; object-fit:cover; }
+    .stamp { position:absolute; top:10px; left:12px; display:flex; align-items:center; gap:4px; color:#fff; font-size:11px; text-shadow:0 1px 2px rgba(0,0,0,.25); }
+    .stamp-logo { width:12px; height:11px; object-fit:cover; } .live { width:8px; height:8px; border-radius:50%; background:#81ff8a; box-shadow:0 0 6px rgba(129,255,138,.7); }
+    .camera-actions { position:absolute; left:16px; bottom:10px; display:flex; gap:8px; }
+    .glass { height:40px; min-width:40px; padding:0 12px; border-radius:999px; display:flex; align-items:center; justify-content:center; gap:4px; color:#fff; background:rgba(21,8,43,.18); backdrop-filter:blur(6px); }
+    .glass svg { width:17px; height:17px; } .glass span { font-size:12px; }
+    .fullscreen { position:absolute; right:16px; bottom:10px; width:40px; padding:0; }
+    .content { position:absolute; z-index:2; top:339px; bottom:0; left:0; right:0; padding:12px 16px 96px; overflow-x:hidden; overflow-y:auto; scrollbar-width:none; }
+    .content::-webkit-scrollbar { display:none; }
+    .soothing-status { position:relative; z-index:3; height:68px; margin-top:-12px; margin-bottom:12px; padding:1px; overflow:hidden; border-radius:0 0 24px 24px; background:linear-gradient(105deg,rgba(255,255,255,.98),rgba(233,227,255,.9)); box-shadow:0 16px 28px rgba(66,43,89,.08); animation:status-appear .24s ease both; }
+    .soothing-status[hidden] { display:none; }
+    .soothing-status::after { content:""; position:absolute; left:58px; right:16px; bottom:9px; height:1.5px; border-radius:2px; background:linear-gradient(90deg,transparent,rgba(76,29,149,.96),#3b0764,rgba(76,29,149,.96),transparent); background-size:48% 100%; animation:scan-line 2.3s linear infinite; }
+    .status-inner { position:relative; z-index:1; height:100%; padding:5px 16px 0; border-top:1px solid rgba(85,44,149,.12); border-radius:0 0 23px 23px; display:flex; align-items:center; gap:10px; background:linear-gradient(105deg,rgba(255,255,255,.96),rgba(239,234,255,.78)); backdrop-filter:blur(12px); transition:background .35s ease; }
+    .soothing-status.soothing-active { background:linear-gradient(110deg,rgba(217,209,255,.48),rgba(164,144,222,.48),rgba(200,189,255,.56),rgba(226,220,255,.48)); background-size:240% 100%; animation:status-appear .24s ease both,status-flow 3.8s linear infinite; }
+    .soothing-status.soothing-active .status-inner { background:linear-gradient(105deg,rgba(255,255,255,.94) 8%,rgba(200,189,255,.38) 35%,rgba(85,44,149,.34) 50%,rgba(200,189,255,.38) 65%,rgba(255,255,255,.94) 92%); background-size:250% 100%; animation:inner-status-flow 3.8s linear infinite; }
+    .soothing-status.monitoring-paused, .soothing-status.monitoring-paused .status-inner { animation:none; }
+    .soothing-status.monitoring-paused::after { display:none; }
+    .soothing-status.monitoring-paused .status-inner { background:rgba(249,247,252,.96); }
+    .listening-icon { position:relative; width:35px; height:35px; margin-left:-2px; margin-right:-2px; flex:none; display:grid; place-items:center; overflow:visible; }
+    .listening-icon::before, .listening-icon::after { content:""; position:absolute; inset:5px; border:1.25px solid rgba(85,44,149,.68); border-radius:50%; animation:listen-ring 2s ease-out infinite; }
+    .listening-icon::after { animation-delay:1s; }
+    .listening-core { position:relative; z-index:1; width:9px; height:9px; border-radius:50%; background:var(--purple); box-shadow:0 0 0 4px rgba(85,44,149,.13); animation:core-pulse 1.4s ease-in-out infinite; }
+    .status-bed-icon { position:relative; z-index:1; display:none; width:31px; height:31px; color:var(--purple); fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+    .listening-icon.bed-mode::before, .listening-icon.bed-mode::after, .listening-icon.bed-mode .listening-core { display:none; }
+    .listening-icon.bed-mode .status-bed-icon { display:block; }
+    .listening-icon.rocking .status-bed-icon { animation:bed-rock 1.15s ease-in-out infinite; transform-origin:50% 78%; }
+    .status-copy { min-width:0; flex:1; display:flex; flex-direction:column; gap:3px; }
+    .status-title { max-width:270px; overflow:hidden; font-size:13px; line-height:16px; font-weight:600; color:#2a1634; white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
+    .status-subtitle { max-width:270px; overflow:hidden; font-size:10.5px; line-height:13px; color:rgba(36,15,27,.5); white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
+    @keyframes status-flow { to { background-position:-220% 0; } }
+    @keyframes inner-status-flow { from { background-position:130% 0; } to { background-position:-130% 0; } }
+    @keyframes scan-line { from { background-position:-80% 0; } to { background-position:180% 0; } }
+    @keyframes listen-ring { 0% { transform:scale(.42); opacity:.9; } 82%,100% { transform:scale(2.05); opacity:0; } }
+    @keyframes core-pulse { 50% { transform:scale(.78); box-shadow:0 0 0 5px rgba(85,44,149,.08); } }
+    @keyframes bed-rock { 0%,100% { transform:rotate(-1.6deg) translateY(0); } 50% { transform:rotate(1.6deg) translateY(-.5px); } }
+    @keyframes status-appear { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:translateY(0); } }
+    .hero { position:relative; height:172px; padding:16px; overflow:hidden; border-radius:24px; background:#fff; box-shadow:0 14px 28px rgba(66,43,89,.05); transition:border-radius .2s ease,box-shadow .2s ease; }
+    .hero:has(+ .soothing-status:not([hidden])) { border-radius:24px 24px 12px 12px; box-shadow:0 8px 18px rgba(66,43,89,.045); }
+    .hero::before { content:""; position:absolute; z-index:0; inset:0; border-radius:inherit; pointer-events:none; opacity:0; background:linear-gradient(105deg,rgba(255,255,255,.96) 8%,rgba(200,189,255,.42) 35%,rgba(85,44,149,.28) 50%,rgba(200,189,255,.42) 65%,rgba(255,255,255,.96) 92%); background-size:250% 100%; background-position:0 0; transition:opacity .2s ease; }
+    .hero h1 { display:none; }
+    .hero-mode-switcher { position:absolute; z-index:6; left:16px; top:22px; width:126px; height:28px; padding:2px; display:grid; grid-template-columns:1fr 1fr; align-items:center; color:#938d97; background:#fff; border-radius:15px; box-shadow:inset 0 0 0 1px rgba(85,44,149,.12); font-size:12px; line-height:16px; font-weight:500; letter-spacing:0; white-space:nowrap; transition:transform .12s ease; }
+    .hero.auto-running .hero-mode-switcher { left:16px; }
+    .hero-mode-switcher:active { transform:scale(.98); }
+    .hero-mode-switcher::before { content:""; position:absolute; left:2px; top:2px; width:61px; height:24px; border-radius:13px; background:var(--purple); box-shadow:0 2px 5px rgba(85,44,149,.18); transition:transform .22s ease; }
+    .hero-mode-option { position:relative; z-index:1; text-align:center; transition:color .18s ease,font-weight .18s ease; }
+    .hero-mode-option.manual { color:#fff; font-weight:650; }
+    .hero-mode-switcher.on::before { transform:translateX(61px); }
+    .hero-mode-switcher.on .hero-mode-option.manual { color:#938d97; font-weight:500; }
+    .hero-mode-switcher.on .hero-mode-option.auto { color:#fff; font-weight:650; }
+    .play { position:absolute; z-index:2; right:16px; top:16px; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; color:#fff; background:var(--purple); transition:opacity .16s ease,transform .16s ease; }
+    .play:active { transform:scale(.94); }
+    .play svg { width:22px; height:22px; fill:currentColor; }
+    .choices { position:absolute; z-index:1; left:16px; right:16px; bottom:14px; height:86px; display:grid; grid-template-columns:1fr 1fr; gap:12px; transition:opacity .16s ease; }
+    .choice { position:relative; padding:16px; border-radius:24px; text-align:left; background:#f3f1f2; transition:.18s ease; }
+    .choice.active { background:#eee9fa; box-shadow:inset 0 0 0 1px rgba(85,44,149,.18); }
+    .hero.running .choice { background:linear-gradient(100deg,#c8bdff 0%,#ddd5ff 38%,#f4f2ff 100%); box-shadow:none; }
+    .hero.running .choice-icon, .hero.running .choice-title { color:var(--purple); }
+    .hero.running .choice .chevron { border-color:var(--purple); }
+    .choice:active { transform:scale(.98); }
+    .choice-icon { width:24px; height:24px; margin-bottom:11px; color:#160038; }
+    .choice-title { display:block; font-size:15px; font-weight:520; color:#160038; white-space:nowrap; }
+    .chevron { position:absolute; right:18px; top:17px; width:9px; height:9px; border-top:1.5px solid #160038; border-right:1.5px solid #160038; transform:rotate(45deg); }
+    .auto-runtime { position:absolute; z-index:2; left:16px; right:16px; bottom:14px; height:86px; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr; column-gap:12px; animation:auto-runtime-in .2s ease both; }
+    .auto-runtime[hidden] { display:none; }
+    .auto-scene { display:none; }
+    .auto-scene.show { opacity:1; transform:translateY(0); }
+    .auto-scene-title { color:var(--purple); font-size:13px; line-height:16px; font-weight:700; }
+    .auto-scene-subtitle { width:100%; max-width:318px; margin-top:3px; color:#746c74; font-size:10.5px; line-height:14px; }
+    #restartDelayRow { display:none; }
+    .auto-runtime-row { min-width:0; padding:16px; display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; background:transparent; box-shadow:none; }
+    .auto-runtime-label { color:rgba(36,15,27,.52); font-size:12px; line-height:16px; font-weight:400; }
+    .auto-runtime-value { display:block; width:100%; overflow:hidden; color:#160038; font-size:15px; line-height:18px; font-weight:520; white-space:nowrap; text-overflow:ellipsis; transition:opacity .15s ease,transform .15s ease; }
+    .auto-runtime-value.adjusting { opacity:.55; transform:translateY(-1px); }
+    .auto-runtime-value-wrap { display:flex; max-width:100%; min-width:0; align-items:center; }
+    .auto-runtime-value-wrap .auto-runtime-value { flex:0 1 auto; width:auto; min-width:0; }
+    .auto-runtime-lock { display:none; flex:0 0 auto; width:12px; height:12px; margin-left:4px; fill:none; stroke:var(--purple); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .auto-runtime-lock.is-visible { display:block; }
+    .exit-auto-soothing { display:none; }
+    .hero.auto-running::before { opacity:1; }
+    .hero.auto-running.auto-active::before { animation:inner-status-flow 3.8s linear infinite; }
+    .hero.auto-running h1 { color:var(--purple); }
+    .hero.auto-running > .choices { opacity:0; visibility:hidden; pointer-events:none; transition:opacity .16s ease,visibility 0s linear .16s; }
+    @keyframes auto-runtime-in { from { opacity:0; transform:translateY(3px); } to { opacity:1; transform:translateY(0); } }
+    .mode-row { margin-top:12px; height:82px; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .smart, .add { position:relative; border-radius:24px; background:#fff; }
+    .smart { padding:15px 16px; font-family:Georgia,"Times New Roman",serif; text-align:left; }
+    .smart-title { display:block; font-size:17px; line-height:20px; } .smart-sub { display:block; color:#aaa3a7; font-family:inherit; font-size:13px; line-height:16px; }
+    .smart-play { position:absolute; right:16px; top:16px; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; background:#fff; box-shadow:inset 0 0 0 1px #e4dfe7; }
+    .smart-play svg { width:19px; height:19px; fill:#160038; }
+    .add { display:grid; place-items:center; background:#fff; }
+    .add .icon { width:27px; height:27px; }
+    .list-row { width:100%; height:54px; margin-top:12px; padding:0 16px; border-radius:20px; display:flex; align-items:center; justify-content:space-between; background:#fff; font-size:17px; font-weight:520; }
+    .list-row + .list-row { margin-top:12px; }
+    .row-right { display:flex; align-items:center; gap:10px; color:#aaa3a7; font-size:14px; font-weight:400; }
+    .switch { position:relative; width:40px; height:24px; padding:0; border-radius:999px; background:#e5e4e7; transition:.2s; }
+    .switch::after { content:""; position:absolute; left:1px; top:1px; width:22px; height:22px; border-radius:50%; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.22); transition:.2s; }
+    .switch.on { background:var(--purple); } .switch.on::after { transform:translateX(16px); }
+    .bottom-nav { position:absolute; z-index:4; left:50%; bottom:20px; width:208px; height:44px; transform:translateX(-50%); border-radius:999px; display:grid; grid-template-columns:1fr 1fr; padding:3px; background:rgba(255,255,255,.6); backdrop-filter:blur(12px); }
+    .nav-btn { border-radius:999px; background:transparent; display:grid; place-items:center; }
+    .nav-btn.active { background:#f4f3f3; } .nav-btn .icon { width:24px; height:24px; }
+    .toast { position:absolute; z-index:30; left:50%; bottom:78px; transform:translate(-50%,12px); padding:8px 14px; border-radius:999px; color:#fff; background:rgba(36,15,27,.84); font-size:13px; opacity:0; pointer-events:none; transition:.2s; white-space:nowrap; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .mode-confirm-scrim { position:absolute; z-index:40; inset:0; display:grid; place-items:center; padding:28px; background:rgba(36,15,27,.28); opacity:0; visibility:hidden; pointer-events:none; transition:opacity .18s ease,visibility 0s linear .18s; }
+    .mode-confirm-scrim.show { opacity:1; visibility:visible; pointer-events:auto; transition-delay:0s; }
+    .mode-confirm { width:100%; padding:24px 20px 18px; border-radius:24px; background:#fff; box-shadow:0 20px 55px rgba(36,15,27,.22); text-align:center; transform:translateY(8px) scale(.98); transition:transform .18s ease; }
+    .mode-confirm-scrim.show .mode-confirm { transform:translateY(0) scale(1); }
+    .mode-confirm h2 { margin:0 0 9px; color:#240f1b; font-size:18px; }
+    .mode-confirm p { margin:0 auto 20px; max-width:270px; color:#8e888d; font-size:13px; line-height:19px; }
+    .mode-confirm-actions { display:grid; grid-template-columns:1fr 1.25fr; gap:9px; }
+    .mode-confirm-actions button { height:42px; border-radius:21px; font-size:13px; font-weight:650; }
+    .mode-confirm-cancel { color:var(--purple); background:#f1ecfa; }
+    .mode-confirm-accept { color:#fff; background:var(--purple); }
+    .mode-confirm-danger { color:#fff; background:#d94a5c; }
+    .sway-level-confirm .mode-confirm-actions button { height:auto; min-height:44px; padding:7px 9px; line-height:15px; }
+    .sway-level-summary { margin:-7px 0 18px; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .sway-level-summary span { padding:9px 7px; border-radius:12px; color:#817a80; background:#f6f3f6; font-size:10px; line-height:14px; }
+    .sway-level-summary strong { display:block; color:#3a2632; font-size:13px; }
+    .sway-level-reminder { margin:13px 0 0; display:flex; justify-content:center; align-items:center; gap:6px; color:#aaa4a9; font-size:10px; cursor:pointer; }
+    .sway-level-reminder input { width:12px; height:12px; accent-color:#8e79bd; }
+    .motion-sheet { position:absolute; z-index:9; left:0; right:0; bottom:0; height:723px; padding:16px 24px 28px; overflow:auto; border-radius:38px 38px 0 0; background:var(--paper); box-shadow:0 -18px 54px rgba(36,15,27,.13); transform:translateY(102%); transition:transform .36s cubic-bezier(.22,.8,.26,1); scrollbar-width:none; }
+    .motion-sheet::-webkit-scrollbar { display:none; }
+    .motion-sheet.open { transform:translateY(0); }
+    .sheet-close { width:44px; height:44px; margin-left:-8px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.58); }
+    .sheet-close .icon { width:22px; }
+    .sheet-title { margin:1px 0 36px; text-align:center; color:var(--purple); font-family:Georgia,"Times New Roman",serif; font-size:22px; line-height:28px; font-weight:600; }
+    .sheet-label { margin:0 0 12px; font-size:16px; line-height:20px; font-weight:600; }
+    .curve-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px 8px; margin-bottom:28px; }
+    .curve-card { height:94px; padding:16px; border-radius:16px; display:flex; flex-direction:column; justify-content:space-between; text-align:left; background:#fff; box-shadow:0 6px 18px rgba(36,15,27,.04); transition:.18s; }
+    .curve-card[hidden] { display:none; }
+    .curve-card.selected { background:#f4f2ff; box-shadow:inset 0 0 0 1px #a490de,0 6px 18px rgba(36,15,27,.05); }
+    .curve-card span { font-size:14px; font-weight:520; }
+    .curve-card.saved-sway-record { position:relative; }
+    .curve-card.saved-sway-record .saved-sway-copy { display:flex; flex-direction:column; align-items:flex-start; gap:3px; max-width:100%; }
+    .curve-card.saved-sway-record .saved-sway-copy > span { font-size:14px; font-weight:520; }
+    .curve-card.saved-sway-record .saved-sway-subtitle { display:block; margin:0; color:#8264b7; font-size:10px; line-height:12px; font-weight:600; letter-spacing:.01em; }
+    .curve-line { width:25px; height:25px; overflow:visible; fill:none; stroke:#240f1b; stroke-width:1.8; stroke-linecap:round; }
+    .curve-card.selected .curve-line { stroke:var(--purple); }
+    .level-control { height:44px; margin-bottom:30px; padding:4px; display:grid; grid-template-columns:repeat(5,1fr); border-radius:22px; background:rgba(36,15,27,.06); }
+    .level-btn { border-radius:18px; background:transparent; font-size:14px; }
+    .level-btn.selected { background:#fff; box-shadow:0 4px 12px rgba(36,15,27,.1); }
+    .monitor-card { min-height:114px; padding:18px 20px; border-radius:24px; background:#fff; box-shadow:0 7px 22px rgba(36,15,27,.05); }
+    .monitor-head { display:flex; align-items:center; justify-content:space-between; }
+    .monitor-head strong { font-size:16px; }
+    .monitor-card p { max-width:270px; margin:8px 0 0; color:rgba(36,15,27,.5); font-size:13px; line-height:19px; }
+    .custom-sway-entry { width:100%; height:48px; margin:-14px 0 28px; padding:0 17px; display:flex; align-items:center; gap:10px; border-radius:16px; color:var(--purple); background:#f4f0ff; box-shadow:inset 0 0 0 1px rgba(108,56,176,.16); font-size:14px; font-weight:650; }
+    .custom-sway-entry[hidden] { display:none; }
+    .custom-sway-entry svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .custom-sway-entry .entry-arrow { margin-left:auto; width:8px; height:8px; border-top:1.5px solid currentColor; border-right:1.5px solid currentColor; transform:rotate(45deg); }
+    .sway-flow { position:absolute; z-index:18; inset:0; display:flex; flex-direction:column; padding:18px 22px 30px; background:linear-gradient(165deg,#fbfaf8 52%,#eee9ff 100%); transform:translateX(102%); transition:transform .32s cubic-bezier(.22,.8,.26,1); }
+    .sway-flow.open { transform:translateX(0); }
+    .sway-head { position:relative; height:44px; display:grid; grid-template-columns:44px 1fr 44px; align-items:center; }
+    .sway-head button { width:40px; height:40px; display:grid; place-items:center; border-radius:50%; background:rgba(255,255,255,.72); }
+    .sway-head h2 { margin:0; text-align:center; color:var(--purple); font:600 20px/24px Georgia,serif; }
+    .sway-head #swayHelp { position:absolute; left:calc(50% + 47px); width:28px; height:28px; color:var(--purple); background:transparent; box-shadow:none; }
+    .sway-head #swayHelp[hidden] { display:none; }
+    .sway-head #swayHelp svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .sway-head .sway-history-shortcut { position:absolute; right:48px; width:auto; height:30px; padding:0 9px; display:inline-flex; align-items:center; gap:5px; border:1px solid #e2d8f5; border-radius:999px; background:rgba(255,255,255,.76); color:var(--purple); box-shadow:none; font-size:11px; font-weight:700; white-space:nowrap; }
+    .sway-head .sway-history-shortcut[hidden] { display:none; }
+    .sway-head .sway-history-shortcut svg { width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .sway-step { flex:1; min-height:0; display:flex; flex-direction:column; padding-top:20px; }
+    .sway-step[hidden] { display:none; }
+    .sway-kicker { margin:0 0 7px; color:var(--purple); font-size:12px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
+    .sway-step h3 { margin:0; font-size:24px; line-height:29px; }
+    .sway-copy { margin:10px 0 0; color:#817a80; font-size:13px; line-height:19px; }
+    .sway-illustration { height:235px; margin:24px 0 18px; display:grid; place-items:center; border-radius:28px; background:linear-gradient(145deg,#f0eaff,#fff); box-shadow:inset 0 0 0 1px rgba(108,56,176,.08); }
+    .sway-illustration svg { width:220px; height:190px; }
+    .sway-tip { padding:13px 15px; display:flex; gap:10px; border-radius:16px; background:#fff; color:#6f6870; font-size:12px; line-height:17px; }
+    .sway-tip strong { flex:none; color:var(--purple); }
+    .sway-actions { margin-top:auto; display:flex; gap:9px; }
+    .sway-step[data-sway-step="intro"] { padding-top:14px; }
+    .sway-step[data-sway-step="intro"] .sway-illustration { height:270px; margin:18px 0 12px; }
+    .sway-step[data-sway-step="intro"] .sway-actions { margin-top:auto; }
+    .sway-step[data-sway-step="intro"] .sway-primary { width:100%; }
+    .sway-secondary[hidden] { display:none; }
+    .sway-primary,.sway-secondary { height:48px; border-radius:24px; font-size:14px; font-weight:650; }
+    .sway-primary { flex:1; color:#fff; background:var(--purple); }
+    .sway-secondary { padding:0 18px; color:var(--purple); background:#eee8fa; }
+    .sway-recording { align-items:center; text-align:center; }
+    .sway-guide-visual { height:280px; margin:22px 0 16px; display:grid; place-items:center; border-radius:28px; background:linear-gradient(145deg,#f0eaff,#fff); }
+    .sway-guide-visual svg { width:220px; height:190px; }
+    .sway-dots { margin:0 auto 14px; display:flex; gap:6px; }
+    .sway-dots i { width:6px; height:6px; border-radius:50%; background:#ddd5e8; }
+    .sway-dots i.active { width:18px; border-radius:6px; background:var(--purple); }
+    .sway-countdown { align-items:center; justify-content:center; text-align:center; }
+    .sway-countdown-number { position:relative; width:112px; height:112px; margin:36px 0 26px; display:grid; place-items:center; border:2px solid #d9cff0; border-radius:50%; color:var(--purple); background:rgba(255,255,255,.72); font-size:48px; font-weight:650; box-shadow:0 8px 24px rgba(85,44,149,.06); animation:sway-countdown-pulse 1s ease-in-out infinite; }
+    .sway-countdown-number::after { content:""; position:absolute; inset:-7px; border:2px solid transparent; border-top-color:#7b4cbd; border-right-color:#a98cdb; border-radius:50%; }
+    @keyframes sway-countdown-pulse { 50% { transform:scale(.985); opacity:.9; } }
+    .sway-flow.haptic { animation:sway-haptic .32s linear; }
+    @keyframes sway-haptic { 25%{transform:translateX(3px)}50%{transform:translateX(-3px)}75%{transform:translateX(2px)} }
+    .sway-record-orb { position:relative; width:100%; height:250px; margin:28px 0 20px; padding:22px 20px 18px; display:flex; flex-direction:column; align-items:stretch; justify-content:center; border:1px solid #e3daf4; border-radius:28px; color:var(--purple); background:linear-gradient(145deg,rgba(244,240,255,.92),rgba(255,255,255,.98)); box-shadow:0 12px 32px rgba(85,44,149,.07); overflow:hidden; }
+    .sway-record-orb::before { content:""; position:absolute; inset:auto -20% -54% 15%; height:160px; background:radial-gradient(ellipse,rgba(164,140,219,.16),transparent 68%); pointer-events:none; }
+    .sway-timer { font-size:32px; font-weight:700; }
+    .sway-timer[hidden] { display:none; }
+    .sway-capture-wave { position:relative; z-index:2; height:62px; display:flex; align-items:center; justify-content:center; gap:5px; }
+    .sway-capture-wave i { width:5px; height:16px; border-radius:5px; background:#fff; box-shadow:0 0 10px rgba(255,255,255,.3); animation:sway-capture-bar 1.15s ease-in-out infinite; }
+    .sway-capture-wave i:nth-child(2),.sway-capture-wave i:nth-child(8){animation-delay:.12s}.sway-capture-wave i:nth-child(3),.sway-capture-wave i:nth-child(7){animation-delay:.24s}.sway-capture-wave i:nth-child(4),.sway-capture-wave i:nth-child(6){animation-delay:.36s}.sway-capture-wave i:nth-child(5){animation-delay:.48s}
+    @keyframes sway-capture-bar { 0%,100%{height:14px;opacity:.72}50%{height:54px;opacity:1} }
+    .sway-capture-label { position:relative; z-index:2; order:-1; margin-bottom:12px; color:#82778c; font-size:10px; line-height:14px; font-weight:700; letter-spacing:.09em; text-align:left; }
+    .sway-live-motion { position:relative; z-index:2; width:100%; display:flex; flex-direction:column; align-items:stretch; gap:12px; }
+    .sway-live-motion svg { width:100%; height:112px; overflow:hidden; border-radius:18px; background:rgba(255,255,255,.72); }
+    .sway-live-grid { fill:none; stroke:rgba(85,44,149,.09); stroke-width:1; }
+    .sway-live-path { display:none; fill:none; stroke:#6c38b0; stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 3px 4px rgba(85,44,149,.18)); stroke-dasharray:18 8; animation:sway-live-draw 1.05s linear infinite; }
+    .sway-live-dot { fill:#6c38b0; stroke:#fff; stroke-width:3; filter:drop-shadow(0 2px 5px rgba(85,44,149,.28)); }
+    .sway-live-motion[data-direction="horizontal"] .sway-live-horizontal,.sway-live-motion[data-direction="vertical"] .sway-live-vertical,.sway-live-motion[data-direction="mixed"] .sway-live-mixed { display:block; }
+    .sway-live-motion[data-direction="horizontal"] .sway-live-dot { offset-path:path("M4 46 C14 22 27 22 38 46 S62 70 74 46 S98 22 110 46 S134 70 164 46"); offset-rotate:0deg; animation:sway-dot-horizontal 2.8s linear infinite; }
+    .sway-live-motion[data-direction="vertical"] .sway-live-dot { animation:sway-dot-vertical 1.55s ease-in-out infinite; }
+    .sway-live-motion[data-direction="mixed"] .sway-live-dot { animation:sway-dot-mixed 1.8s ease-in-out infinite; }
+    .sway-direction { color:#3a2448; font-size:14px; line-height:18px; font-weight:700; text-align:left; }
+    .sway-direction::before { content:"Live motion · "; color:#8a8190; font-size:10px; font-weight:650; letter-spacing:.06em; text-transform:uppercase; }
+    @keyframes sway-live-draw { to { stroke-dashoffset:-38; } }
+    @keyframes sway-dot-horizontal { from{offset-distance:0%}to{offset-distance:100%} }
+    @keyframes sway-dot-vertical { 0%,100%{transform:translate(84px,10px)}50%{transform:translate(84px,82px)} }
+    @keyframes sway-dot-mixed { 0%,100%{transform:translate(20px,66px)}25%{transform:translate(58px,22px)}50%{transform:translate(102px,66px)}75%{transform:translate(144px,24px)} }
+    .sway-motion-hint { max-width:280px; color:#6f6870; font-size:13px; line-height:19px; }
+    .sway-stop { width:150px; height:48px; margin-top:auto; align-self:center; border-radius:24px; color:#fff; background:#2e2330; font-weight:650; }
+    #finishSwayRecording { display:none; }
+    .sway-results { overflow:auto; scrollbar-width:none; }
+    .sway-results-list { margin-top:18px; display:flex; flex-direction:column; gap:10px; }
+    .sway-result { position:relative; min-height:148px; padding:17px 15px; display:grid; grid-template-columns:58px minmax(0,1fr) auto; gap:8px 12px; align-items:center; border-radius:20px; background:#fff; box-shadow:0 7px 20px rgba(36,15,27,.05); text-align:left; transition:.18s ease; }
+    .sway-result.selected { background:#fbf9ff; box-shadow:inset 0 0 0 2px #7650b5,0 8px 20px rgba(85,44,149,.08); }
+    .sway-result-curve { grid-row:1/5; width:58px; height:58px; display:grid; place-items:center; align-self:center; border-radius:16px; background:#f1ecfa; }
+    .sway-result-curve svg { width:42px; height:30px; fill:none; stroke:var(--purple); stroke-width:2.4; stroke-linecap:round; }
+    .sway-result strong { grid-column:2; min-width:0; font-size:15px; }
+    .sway-result p { grid-column:2/4; margin:0; color:#8e888d; font-size:11px; }
+    .sway-level { grid-column:2/4; justify-self:start; padding:5px 8px; border-radius:10px; color:#655d67; background:#f4f1f4; font-size:10px; line-height:12px; font-weight:650; white-space:nowrap; }
+    .sway-try { grid-column:2/4; width:126px; min-height:30px; display:grid; place-items:center; justify-self:start; padding:6px 10px; border:1px solid #d8c9f1; border-radius:15px; color:#5b309d; background:#f3eefc; box-shadow:none; font-size:11px; font-weight:700; transition:.18s ease; }
+    .sway-result.previewing .sway-try { color:#fff; border-color:var(--purple); background:var(--purple); box-shadow:0 4px 10px rgba(85,44,149,.16); }
+    .sway-history-list { margin-top:18px; display:flex; flex-direction:column; gap:12px; overflow:auto; scrollbar-width:none; }
+    .sway-history-item { position:relative; min-height:122px; padding:14px 44px 14px 14px; display:grid; grid-template-columns:104px minmax(0,1fr); gap:14px; align-items:center; border-radius:20px; background:#fff; box-shadow:0 7px 20px rgba(36,15,27,.05); text-align:left; cursor:pointer; transition:transform .16s ease,box-shadow .16s ease,background .16s ease; }
+    .sway-history-item:hover { transform:translateY(-1px); background:#fdfcff; box-shadow:0 10px 24px rgba(74,39,126,.1); }
+    .sway-history-item:active { transform:scale(.988); }
+    .sway-history-item:focus-visible { outline:2px solid #7650b5; outline-offset:2px; }
+    .sway-history-curves { display:flex; gap:4px; }
+    .sway-history-curve { width:32px; height:48px; display:grid; place-items:center; border-radius:10px; background:#f4f0fb; box-shadow:inset 0 0 0 1px transparent; }
+    .sway-history-curve.chosen { background:#f0eaff; box-shadow:inset 0 0 0 2px #7650b5; }
+    .sway-history-curve svg { width:23px; height:18px; fill:none; stroke:var(--purple); stroke-width:2.4; stroke-linecap:round; }
+    .sway-history-copy strong,.sway-history-copy span { display:block; }
+    .sway-history-copy strong { font-size:14px; }
+    .sway-history-level { margin-top:4px; color:var(--purple); font-size:11px; font-weight:650; }
+    .sway-history-time { margin-top:8px; color:#999; font-size:11px; }
+    .sway-history-view { margin-top:8px; display:flex!important; align-items:center; gap:4px; color:#5b309d; font-size:11px; font-weight:700; }
+    .sway-history-view svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; transition:transform .16s ease; }
+    .sway-history-item:hover .sway-history-view svg { transform:translateX(2px); }
+    .sway-history-delete { position:absolute; top:12px; right:10px; width:32px; height:32px; display:grid; place-items:center; border-radius:50%; color:#a49da4; background:transparent; }
+    .sway-history-delete svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+    .sway-history-empty { padding:44px 20px; color:#999; text-align:center; font-size:13px; }
+    .sway-history-detail { overflow:auto; scrollbar-width:none; }
+    .sway-history-detail .sway-results-list { margin-bottom:86px; }
+    .sway-history-detail .sway-result { cursor:pointer; }
+    .sway-history-detail-time { margin-top:5px; color:#999; font-size:12px; }
+    .sheet-scrim { position:absolute; z-index:8; inset:0; background:rgba(36,15,27,.12); opacity:0; pointer-events:none; transition:.25s; }
+    .sheet-scrim.show { opacity:1; pointer-events:auto; }
+    .noise-sheet { position:absolute; z-index:10; left:0; right:0; bottom:0; height:611px; padding:16px 24px 26px; overflow:hidden; border-radius:38px 38px 0 0; background:linear-gradient(165deg,#f9f7f5 53%,#eee9ff 100%); box-shadow:0 -18px 54px rgba(36,15,27,.13); transform:translateY(102%); transition:transform .36s cubic-bezier(.22,.8,.26,1); }
+    .noise-sheet.open { transform:translateY(0); }
+    .noise-title { margin:0 0 34px; text-align:center; color:var(--purple); font-family:Georgia,"Times New Roman",serif; font-size:28px; line-height:34px; }
+    .noise-volume { height:22px; margin-bottom:17px; display:flex; align-items:center; gap:10px; color:#8e888d; }
+    .noise-volume .icon { width:16px; height:16px; stroke-width:1.4; }
+    .noise-volume input { width:100%; height:6px; margin:0; appearance:none; border-radius:99px; outline:none; background:linear-gradient(90deg,#b8a4ff 0%,#552c95 53%,#e7e5e6 53%); }
+    .noise-volume input::-webkit-slider-thumb { appearance:none; width:16px; height:16px; border-radius:50%; background:#552c95; box-shadow:0 2px 7px rgba(85,44,149,.25); }
+    .noise-label { margin:0 0 10px; font-size:15px; font-weight:520; }
+    .noise-categories { display:flex; gap:8px; margin:0 -24px 24px; padding:0 24px; overflow-x:auto; scrollbar-width:none; }
+    .noise-categories::-webkit-scrollbar { display:none; }
+    .category-chip { flex:none; height:36px; padding:0 15px; border-radius:18px; background:#fff; white-space:nowrap; font-size:14px; }
+    .category-chip.selected { background:#f4f2ff; box-shadow:inset 0 0 0 1px #a490de; color:#160038; }
+    .song-list { display:flex; flex-direction:column; gap:15px; }
+    .song { width:100%; height:41px; padding:0; display:flex; align-items:center; gap:10px; text-align:left; background:transparent; }
+    .song-cover { width:40px; height:40px; flex:none; border-radius:7px; object-fit:cover; }
+    .song-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; }
+    .song.selected .song-name { color:var(--purple); font-weight:520; }
+    .playing-wave { margin-left:auto; width:27px; height:18px; display:none; align-items:center; gap:3px; }
+    .song.selected .playing-wave { display:flex; }
+    .playing-wave i { width:2px; height:5px; border-radius:2px; background:#a98cff; animation:noise-wave 1.1s ease-in-out infinite; }
+    .playing-wave i:nth-child(2){animation-delay:.18s}.playing-wave i:nth-child(3){animation-delay:.36s}
+    @keyframes noise-wave { 0%,100%{height:5px}50%{height:14px} }
+    .home-indicator { position:absolute; left:50%; bottom:8px; width:144px; height:5px; border-radius:3px; background:#000; transform:translateX(-50%); }
+    .settings-page { position:absolute; z-index:20; inset:0; overflow:hidden; background:#f6f6f6; transform:translateX(102%); transition:transform .34s cubic-bezier(.22,.8,.26,1); }
+    .settings-page.open { transform:translateX(0); }
+    .settings-status { position:absolute; z-index:2; top:0; left:0; right:0; height:46px; background:#f6f6f6; }
+    .settings-status .time { left:32px; top:17px; font-size:15px; }
+    .settings-status .levels { right:19px; top:19px; transform:scale(.88); transform-origin:right center; }
+    .settings-header { position:absolute; z-index:2; top:46px; left:0; right:0; height:54px; display:grid; grid-template-columns:54px 1fr 54px; align-items:center; background:#f6f6f6; }
+    .settings-back { width:44px; height:44px; display:grid; place-items:center; background:transparent; }
+    .settings-header h1 { margin:0; text-align:center; font-size:18px; font-weight:550; }
+    .settings-scroll { position:absolute; top:100px; bottom:0; left:0; right:0; padding:6px 15px 70px; overflow-y:auto; scrollbar-width:none; }
+    .settings-scroll::-webkit-scrollbar { display:none; }
+    .device-card { width:100%; height:80px; padding:12px 16px; border-radius:12px; display:flex; align-items:center; background:#fff; text-align:left; }
+    .device-image { width:52px; height:52px; margin-right:10px; object-fit:contain; }
+    .device-info { display:flex; flex-direction:column; gap:2px; }
+    .device-name { font-size:16px; font-weight:600; }
+    .device-meta { color:#999; font-size:13px; }
+    .battery-mini { display:inline-block; width:16px; height:9px; margin:0 4px 0 6px; border:1px solid #aaa; border-radius:2px; vertical-align:0; }
+    .battery-mini::after { content:""; display:block; width:2px; height:5px; margin:1px; background:#aaa; }
+    .settings-chevron { margin-left:auto; width:8px; height:8px; border-top:1.5px solid #999; border-right:1.5px solid #999; transform:rotate(45deg); }
+    .quick-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:24px; }
+    .quick-card { height:72px; padding:0 15px; border-radius:12px; display:flex; align-items:center; gap:9px; color:#6d38b0; background:linear-gradient(135deg,#f4f0ff,#eee8ff); box-shadow:inset 0 0 0 1px rgba(164,144,222,.22); font-size:16px; font-weight:520; }
+    .quick-card .icon { width:23px; height:23px; }
+    .settings-section { margin-top:23px; }
+    .settings-section-title { margin:0 0 8px; color:#999; font-size:14px; font-weight:400; }
+    .settings-group { overflow:hidden; border-radius:12px; background:#fff; }
+    .settings-row { width:100%; min-height:52px; padding:0 16px; display:flex; align-items:center; text-align:left; background:#fff; font-size:16px; }
+    .settings-row + .settings-row::before { content:""; position:absolute; left:16px; right:16px; top:0; height:1px; background:#eee; }
+    .settings-row:has(#autoSoothingSwitch) { display:none; }
+    .settings-row:has(#autoSoothingSwitch) + .settings-row::before { display:none; }
+    .settings-row { position:relative; }
+    .settings-row .switch { margin-left:auto; flex:none; }
+    .setting-copy { min-width:0; flex:1; display:flex; flex-direction:column; gap:3px; margin-right:10px; }
+    .setting-subtitle { max-width:245px; overflow:hidden; color:#999; font-size:11px; line-height:14px; font-weight:400; white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
+    .settings-row.with-subtitle { min-height:80px; }
+    .row-note { margin-left:auto; color:#999; font-size:14px; }
+    .row-lock { width:17px; height:17px; margin-left:8px; color:var(--purple); fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .row-lock[hidden] { display:none; }
+    .baby-profile-row { min-height:72px; gap:12px; }
+    .baby-avatar { width:42px; height:42px; flex:none; display:grid; place-items:center; border-radius:50%; color:var(--purple); background:linear-gradient(145deg,#eee8ff,#faf9ff); font-size:15px; font-weight:650; box-shadow:inset 0 0 0 1px rgba(85,44,149,.12); }
+    .baby-avatar svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+    .new-dot { width:7px; height:7px; margin-left:5px; border-radius:50%; background:#ef5364; }
+    .delete-device { width:100%; height:53px; margin-top:24px; border-radius:12px; color:#ff3b4d; background:#fff; font-size:16px; }
+    .settings-home { position:fixed; z-index:3; left:50%; bottom:8px; width:134px; height:5px; border-radius:3px; background:#000; transform:translateX(-50%); }
+    .limit-scrim { position:absolute; z-index:24; inset:0; background:rgba(36,15,27,.16); opacity:0; pointer-events:none; transition:.22s; }
+    .limit-scrim.show { opacity:1; pointer-events:auto; }
+    .limit-sheet { position:absolute; z-index:25; left:0; right:0; bottom:0; min-height:250px; padding:18px 24px 38px; border-radius:32px 32px 0 0; background:#f9f7f5; box-shadow:0 -16px 44px rgba(36,15,27,.15); transform:translate3d(0,100%,0); visibility:hidden; transition:transform .32s cubic-bezier(.22,.8,.26,1),visibility 0s linear .32s; will-change:transform; }
+    .limit-sheet.open { transform:translate3d(0,0,0); visibility:visible; transition-delay:0s; }
+    .limit-sheet.sound-mode { min-height:520px; background:linear-gradient(165deg,#f9f7f5 53%,#eee9ff 100%); }
+    .limit-sheet.baby-mode { min-height:620px; padding:18px 0 24px; overflow:hidden; background:#fff; }
+    .limit-sheet.baby-mode.baby-bound-mode { min-height:300px; }
+    .limit-sheet.baby-mode .limit-sheet-head { position:absolute; z-index:2; left:24px; right:24px; top:18px; margin:0; pointer-events:none; }
+    .limit-sheet.baby-mode .limit-sheet-head h2,
+    .limit-sheet.baby-mode .limit-sheet-head .volume-lock { visibility:hidden; }
+    .limit-sheet.baby-mode .limit-close { pointer-events:auto; box-shadow:0 5px 18px rgba(36,15,27,.08); }
+    .limit-sheet-head { display:grid; grid-template-columns:44px 1fr 44px; align-items:center; margin-bottom:34px; }
+    .limit-sheet-head h2 { margin:0; text-align:center; color:var(--purple); font-size:19px; font-weight:600; }
+    .volume-lock { width:44px; height:44px; display:grid; place-items:center; color:var(--purple); background:transparent; border-radius:50%; transition:transform .16s ease,color .16s ease; }
+    .volume-lock[hidden] { display:none; }
+    .volume-lock:active { transform:scale(.9); }
+    .volume-lock svg { width:32px; height:32px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+    .limit-close { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; background:#fff; }
+    .limit-close .icon { width:20px; }
+    .limit-panel[hidden] { display:none; }
+    .limit-levels { height:48px; padding:4px; display:grid; grid-template-columns:repeat(5,1fr); border-radius:24px; background:rgba(36,15,27,.06); }
+    .limit-level-btn, .restart-delay-btn { border-radius:20px; background:transparent; font-size:15px; }
+    .restart-delay-btn { font-size:12px; white-space:nowrap; }
+    .limit-level-btn.selected, .restart-delay-btn.selected { background:#fff; box-shadow:0 4px 13px rgba(36,15,27,.11); }
+    .sound-category-list { display:flex; gap:8px; margin:0 -24px 24px; padding:0 24px; overflow-x:auto; scrollbar-width:none; }
+    .sound-category-list::-webkit-scrollbar { display:none; }
+    .sound-category-chip { flex:none; height:36px; padding:0 15px; border-radius:18px; background:#fff; white-space:nowrap; font-size:14px; }
+    .sound-category-chip.selected { color:#160038; background:#f4f2ff; box-shadow:inset 0 0 0 1px #a490de; }
+    .soothing-sound-options { display:flex; flex-direction:column; gap:15px; }
+    .soothing-sound-btn { width:100%; height:41px; padding:0; display:flex; align-items:center; gap:10px; color:#240f1b; background:transparent; font-size:14px; text-align:left; }
+    .soothing-sound-btn img { width:40px; height:40px; flex:none; border-radius:7px; object-fit:cover; }
+    .soothing-sound-btn span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .soothing-sound-btn.selected { color:var(--purple); font-weight:600; }
+    .soothing-sound-btn .sound-check { width:18px; height:18px; margin-left:auto; border:1.5px solid #d1ccd2; border-radius:50%; }
+    .soothing-sound-btn.selected .sound-check { border:5px solid var(--purple); }
+    .limit-helper { margin:12px 4px 0; color:#999; font-size:12px; text-align:center; }
+    .baby-profile-panel { text-align:center; }
+    .baby-profile-panel #babyUnboundState { min-height:578px; padding:2px 24px 0; display:flex; flex-direction:column; }
+    .baby-profile-panel #babyUnboundState[hidden],.baby-profile-panel #babyChooserState[hidden],.baby-profile-panel #babyBoundState[hidden] { display:none; }
+    .baby-picker-illustration { width:92px; height:92px; margin:0 auto 12px; flex:none; }
+    .baby-picker-illustration svg { width:100%; height:100%; overflow:visible; }
+    .baby-picker-title { margin:0; color:#160038; font:700 29px/1.12 Georgia,"Times New Roman",serif; letter-spacing:-.7px; }
+    .baby-picker-description { max-width:345px; margin:8px auto 22px; color:#251444; font-size:15px; line-height:20px; }
+    .baby-picker-list { display:flex; flex-direction:column; gap:10px; }
+    .baby-reference-action.profile { width:100%; height:70px; padding:0 20px; display:flex; align-items:center; gap:14px; border-radius:27px; color:#240f1b; background:#fff; box-shadow:0 9px 24px rgba(36,15,27,.07); text-align:left; transition:box-shadow .16s ease,transform .16s ease; }
+    .baby-reference-action.profile.selected { box-shadow:inset 0 0 0 2.5px #2b2030,0 9px 24px rgba(36,15,27,.09); }
+    .baby-reference-action.profile:active,.baby-add-another:active { transform:scale(.985); }
+    .baby-picker-avatar { width:46px; height:46px; flex:none; overflow:hidden; border-radius:50%; background:#d9dadd; }
+    .baby-reference-action:first-child .baby-picker-avatar { background:url("figma-baby-crib-assets/baby-chloe-avatar.png") center/cover no-repeat; }
+    .baby-picker-avatar img { display:none; }
+    .baby-picker-copy strong { display:block; font-size:16px; font-weight:500; }
+    .baby-picker-copy small { display:block; margin-top:3px; color:#aaa5ad; font-size:13px; }
+    .baby-add-another { width:100%; height:52px; margin-top:10px; display:flex; align-items:center; justify-content:center; gap:13px; border:1px solid #ded9e0; border-radius:26px; color:#491126; background:#fff; font-size:16px; }
+    .baby-add-another .plus { font-size:28px; font-weight:300; line-height:1; }
+    .baby-profile-panel #babyUnboundState .baby-primary { margin:14px auto 0; flex:none; }
+    .baby-profile-hero { width:70px; height:70px; margin:0 auto 14px; display:grid; place-items:center; border-radius:50%; color:var(--purple); background:#eee8ff; }
+    .baby-profile-hero svg { width:38px; height:38px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+    .baby-profile-panel h3 { margin:0 0 7px; font-size:18px; }
+    .baby-description { max-width:290px; margin:0 auto 22px; color:#8e888d; font-size:13px; line-height:18px; }
+    .baby-primary,.baby-secondary,.baby-danger { height:44px; border-radius:22px; font-size:14px; font-weight:600; }
+    .baby-primary { width:220px; color:#fff; background:var(--purple); }
+    .baby-secondary { color:var(--purple); background:#eee8ff; }
+    .baby-danger { color:#d84a5c; background:#fff; box-shadow:inset 0 0 0 1px rgba(216,74,92,.22); }
+    .baby-options { display:flex; flex-direction:column; gap:10px; }
+    .baby-option { width:100%; min-height:64px; padding:10px 14px; display:flex; align-items:center; gap:12px; border-radius:16px; background:#fff; text-align:left; }
+    .baby-option strong,.baby-bound-card strong { display:block; font-size:15px; }
+    .baby-option small,.baby-bound-card small { display:block; margin-top:3px; color:#999; font-size:12px; }
+    .baby-option .settings-chevron { margin-left:auto; }
+    .baby-bound-card { margin-bottom:22px; padding:18px; display:flex; align-items:center; gap:14px; border-radius:18px; background:#fff; text-align:left; }
+    .baby-bound-card .baby-avatar { width:52px; height:52px; font-size:18px; }
+    .baby-bound-actions { display:flex; justify-content:center; gap:10px; }
+    .baby-bound-actions button { width:145px; }
+    .baby-bound-mode .baby-profile-panel { padding:62px 24px 0; }
+    .baby-bound-mode .baby-bound-card { margin-bottom:18px; }
+    .limit-volume { display:flex; align-items:center; gap:10px; color:#8e888d; }
+    .limit-volume .icon { width:18px; height:18px; stroke-width:1.4; }
+    .limit-volume input { width:100%; height:7px; appearance:none; border-radius:99px; outline:none; background:linear-gradient(90deg,#b8a4ff 0%,#552c95 50%,#e7e5e6 50%); }
+    .limit-volume input::-webkit-slider-thumb { appearance:none; width:18px; height:18px; border-radius:50%; background:#552c95; box-shadow:0 2px 7px rgba(85,44,149,.28); }
+    .limit-value { margin:13px 0 0; text-align:center; color:var(--purple); font-size:15px; font-weight:600; }
+    @media (max-width:450px), (max-height:922px) {
+      body { display:block; position:relative; padding:0; }
+      .phone {
+        position:absolute;
+        left:50%;
+        top:50%;
+        transform:translate(-50%,-50%) scale(min(calc(100vw / 402px), calc(100svh / 874px)));
+        box-shadow:none;
+      }
+    }
+    @media (prefers-reduced-motion:reduce) { .soothing-status, .soothing-status::after, .status-inner, .hero::before, .auto-runtime, .listening-icon::before, .listening-icon::after, .listening-core, .listening-icon.rocking .status-bed-icon { animation:none; } }
+  </style>
+</head>
+<body>
+  <main class="phone" aria-label="Baby Crib controls">
+    <div class="status"><span class="time">9:41</span><div class="levels"><img class="cell" src="figma-baby-crib-assets/cellular.svg" alt=""><img class="wifi" src="figma-baby-crib-assets/wifi.svg" alt=""><img class="battery" src="figma-baby-crib-assets/battery.svg" alt=""></div></div>
+    <header class="header">
+      <button class="circle-btn" data-toast="Back"><svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+      <div class="header-title">Baby Crib</div>
+      <button class="circle-btn" id="settingsButton" aria-label="Settings"><svg class="icon" viewBox="0 0 24 24"><path d="M9.7 3.4 10.4 2h3.2l.7 1.4 1.7.7 1.5-.5 2.3 2.3-.5 1.5.7 1.7 1.4.7V13l-1.4.7-.7 1.7.5 1.5-2.3 2.3-1.5-.5-1.7.7-.7 1.4h-3.2l-.7-1.4-1.7-.7-1.5.5-2.3-2.3.5-1.5-.7-1.7L2.6 13V9.8L4 9.1l.7-1.7-.5-1.5 2.3-2.3 1.5.5z"/><circle cx="12" cy="11.4" r="3.2"/></svg></button>
+    </header>
+    <section class="monitor">
+      <img class="monitor-image" src="figma-baby-crib-assets/source-monitor.png" alt="Sleeping baby in crib">
+      <div class="stamp"><img class="stamp-logo" src="figma-baby-crib-assets/baby-live-chip.png" alt=""><i class="live"></i><span>2026-05-13 10:56:39</span></div>
+      <div class="camera-actions"><button class="glass" id="mute"><svg class="icon" viewBox="0 0 24 24"><path d="M11 5 7 9H4v6h3l4 4zM15 9l6 6m0-6-6 6"/></svg></button><button class="glass" data-toast="Video quality: HD"><span>HD</span><svg class="icon" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></svg></button></div>
+      <button class="glass fullscreen" id="fullscreen"><svg class="icon" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M8 21H3v-5m13 5h5v-5"/></svg></button>
+    </section>
+    <section class="content">
+      <section class="hero">
+        <h1>Flex Mode</h1>
+        <button id="heroModeToggle" class="hero-mode-switcher" type="button" role="switch" aria-checked="false" aria-label="Soothing mode: Manual"><span class="hero-mode-option manual">Manual</span><span class="hero-mode-option auto">Auto</span></button>
+        <button class="play" id="mainPlay" aria-label="Start Flex Mode"><svg viewBox="0 0 24 24"><path d="m9 7 8 5-8 5z"/></svg></button>
+        <div class="choices">
+          <button class="choice" data-choice="Motion Curve 3"><svg class="icon choice-icon" viewBox="0 0 24 24"><path d="M4 7v10m4-10v10m4-10v10M3 8h14M3 16h14M18 6v12"/></svg><span class="choice-title">Motion Curve 3</span><i class="chevron"></i></button>
+          <button class="choice" data-choice="Ocean Waves"><svg class="icon choice-icon" viewBox="0 0 24 24"><path d="M5 4v8m6-5v11m7-12v9M5 4l6 3 7-1M8 14a3 2 0 1 1-6 0 3 2 0 1 1 6 0m6 6a3 2 0 1 1-6 0 3 2 0 1 1 6 0m7-3a3 2 0 1 1-6 0 3 2 0 1 1 6 0"/></svg><span class="choice-title">Ocean Waves</span><i class="chevron"></i></button>
+        </div>
+        <div class="auto-runtime" id="autoRuntime" hidden>
+          <div class="auto-scene" id="autoScene"><strong class="auto-scene-title" id="autoSceneTitle"></strong><span class="auto-scene-subtitle" id="autoSceneSubtitle"></span></div>
+          <div class="auto-runtime-row"><span class="auto-runtime-label">Motion</span><span class="auto-runtime-value-wrap"><span class="auto-runtime-value" id="runtimeMotion">Curve 3 · Level 3</span><svg class="auto-runtime-lock" id="runtimeMotionLock" viewBox="0 0 24 24" aria-label="Motion level locked" hidden><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span></div>
+          <div class="auto-runtime-row"><span class="auto-runtime-label">Sound</span><span class="auto-runtime-value-wrap"><span class="auto-runtime-value" id="runtimeSound">Ocean Waves · 50%</span><svg class="auto-runtime-lock" id="runtimeSoundLock" viewBox="0 0 24 24" aria-label="Sound volume locked" hidden><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span></div>
+        </div>
+      </section>
+      <div class="soothing-status" id="soothingStatus" role="status" aria-label="Auto Soothing is listening" hidden>
+        <div class="status-inner">
+          <span class="listening-icon" aria-hidden="true"><i class="listening-core"></i><svg class="status-bed-icon" viewBox="0 0 36 36"><path d="M7 11v17M29 11v17M7 23h22M9 15h18a2 2 0 0 1 2 2v6H7v-6a2 2 0 0 1 2-2Z"/><path d="M11 15v-3h6v3M7 27h22M10 28v2M26 28v2"/></svg></span>
+          <span class="status-copy"><span class="status-title">Auto Soothing is listening</span><span class="status-subtitle">Monitoring sleep sounds and movement</span></span>
+        </div>
+      </div>
+      <div class="mode-row"><button class="smart" data-toast="Smart mode selected"><span class="smart-title">Smart</span><span class="smart-sub">Curve 3</span><span class="smart-sub">Ocean Waves</span><span class="smart-play"><svg viewBox="0 0 24 24"><path d="m8 6 10 6-10 6z"/></svg></span></button><button class="add" data-toast="Add a custom soothing scene"><svg class="icon" viewBox="0 0 24 24"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/><path d="M14 4h6v6m0-6-7 7M4 14v6h6"/></svg></button></div>
+      <button class="list-row" data-toast="Timer setting"><span>Timed Power Off</span><span class="row-right"><span>25:00</span><i class="chevron" style="position:static"></i></span></button>
+      <div class="list-row"><span>Night Light</span><button class="switch" id="lightSwitch" role="switch" aria-checked="false" aria-label="Night Light"></button></div>
+    </section>
+    <nav class="bottom-nav"><button class="nav-btn active" data-toast="Crib controls"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7v10m4-10v10m4-10v10M3 8h14M3 16h14M18 6v12M6 20c3 2 9 2 12 0"/></svg></button><button class="nav-btn" data-toast="Camera"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="10" r="7"/><circle cx="12" cy="10" r="2"/><path d="M12 17v5m-4 0h8"/></svg></button></nav>
+    <div class="sheet-scrim" id="sheetScrim"></div>
+    <section class="motion-sheet" id="motionSheet" aria-hidden="true" aria-label="Soothing Motion settings">
+      <button class="sheet-close" id="sheetClose" aria-label="Close"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <h2 class="sheet-title">Soothing Motion</h2>
+      <h3 class="sheet-label">Movement Path</h3>
+      <div class="curve-grid">
+        <button class="curve-card"><span>Curve 1</span><svg class="curve-line" viewBox="0 0 24 24"><path d="M2 18c4-16 8 4 12-8s5 5 8 1"/></svg></button>
+        <button class="curve-card"><span>Curve 2</span><svg class="curve-line" viewBox="0 0 24 24"><path d="M2 17c5-14 8 7 13-6s5 5 7 0"/></svg></button>
+        <button class="curve-card selected"><span>Curve 3</span><svg class="curve-line" viewBox="0 0 24 24"><path d="M2 18c3-17 8 5 12-7s6 6 8-2"/></svg></button>
+        <button class="curve-card"><span>Curve 4</span><svg class="curve-line" viewBox="0 0 24 24"><path d="M2 17c3-12 6 1 9-4s6 10 11-3"/></svg></button>
+        <button class="curve-card"><span>Curve 5</span><svg class="curve-line" viewBox="0 0 24 24"><path d="M2 17c4-15 7 7 12-6s5 8 8 1"/></svg></button>
+      </div>
+      <button class="custom-sway-entry" id="customSwayEntry"><svg viewBox="0 0 24 24"><path d="M4 16c3-8 5 5 8-3s5 6 8-2M18 4v5M15.5 6.5h5"/></svg><span>Record My Sway</span><i class="entry-arrow"></i></button>
+      <h3 class="sheet-label">Motion Level</h3>
+      <div class="level-control"><button class="level-btn">Still</button><button class="level-btn">1</button><button class="level-btn">2</button><button class="level-btn selected">3</button><button class="level-btn">4</button></div>
+      <div class="monitor-card"><div class="monitor-head"><strong>Real-time Monitoring</strong><button class="switch" id="monitorSwitch" role="switch" aria-checked="false" aria-label="Real-time Monitoring"></button></div><p>When the baby is detected to be in an unsafe state, crib activity will stop immediately.</p></div>
+    </section>
+    <section class="sway-flow" id="swayFlow" aria-hidden="true" aria-label="Create a custom soothing motion">
+      <header class="sway-head"><button id="swayBack" aria-label="Back"><svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><h2>My Sway</h2><button id="swayHelp" type="button" aria-label="View My Sway guide" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.4 2.4 0 1 1 3.4 2.2c-.8.4-1.2.9-1.2 1.8M12 16.7h.01"/></svg></button><button class="sway-history-shortcut" id="readySwayHistory" type="button" data-sway-next="history" hidden aria-label="View My Sway history"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 1.8"/></svg><span>History</span></button><button id="swayClose" aria-label="Close"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+      <div class="sway-step" data-sway-step="intro"><p class="sway-kicker">Your motion, remembered</p><h3>Capture your natural soothing sway</h3><p class="sway-copy">Secure your phone along the inside of your wrist or forearm, close to your elbow. Then hold and soothe your baby in your usual position.</p><div class="sway-illustration"><svg viewBox="0 0 220 190" fill="none"><circle cx="111" cy="33" r="17" fill="#eadfff"/><path d="M77 154c2-52 12-92 34-92s34 40 36 92" fill="#f2edff" stroke="#6c38b0" stroke-width="3"/><ellipse cx="119" cy="102" rx="34" ry="21" fill="#fff" stroke="#a88ceb" stroke-width="2.5"/><circle cx="94" cy="92" r="12" fill="#f4d7ca"/><path d="M68 88c22 7 37 22 59 40" stroke="#6c38b0" stroke-width="10" stroke-linecap="round"/><path d="M153 82c-18 7-26 23-37 48" stroke="#6c38b0" stroke-width="10" stroke-linecap="round"/><g transform="rotate(-26 142 95)"><rect x="132" y="77" width="22" height="39" rx="5" fill="#fff" stroke="#552c95" stroke-width="2.5"/><path d="M128 85h30M128 108h30" stroke="#bba6e5" stroke-width="3" stroke-linecap="round"/></g><path d="M55 72c-10 14-11 31-2 44m112-44c10 14 11 31 2 44" stroke="#a88ceb" stroke-width="3" stroke-linecap="round"/><path d="m46 109 8 8 8-8m112 0-8 8-8-8" stroke="#a88ceb" stroke-width="3" stroke-linejoin="round"/></svg></div><div class="sway-tip"><strong>Tip</strong><span>Secure the phone firmly to one wrist or forearm so it stays in place while you use your normal soothing hold.</span></div><div class="sway-actions"><button class="sway-primary" data-sway-next="placement">How it works</button></div></div>
+      <div class="sway-step" data-sway-step="placement" hidden><div class="sway-dots"><i></i><i class="active"></i><i></i></div><p class="sway-kicker">Guide 2 of 3</p><h3>Wait for the countdown</h3><p class="sway-copy">After you tap Start, keep your arm still during the 3-second countdown. Begin your natural soothing sway only when the screen says “Recording.”</p><div class="sway-guide-visual"><svg viewBox="0 0 220 190" fill="none"><circle cx="110" cy="88" r="66" fill="#fff" stroke="#d9cef3" stroke-width="8"/><path d="M110 22a66 66 0 0 1 63 46" stroke="#6c38b0" stroke-width="8" stroke-linecap="round"/><text x="110" y="108" text-anchor="middle" fill="#552c95" font-size="58" font-weight="700">3</text><path d="M53 156c17-12 33-14 51-7m63 7c-17-12-33-14-51-7" stroke="#a88ceb" stroke-width="5" stroke-linecap="round"/><path d="m96 143 10 7-10 7m28-14-10 7 10 7" stroke="#a88ceb" stroke-width="3" stroke-linejoin="round"/></svg></div><div class="sway-tip"><strong>Listen</strong><span>A clear on-screen cue tells you exactly when motion collection begins.</span></div><div class="sway-actions"><button class="sway-primary" data-sway-next="feedback">Next</button></div></div>
+      <div class="sway-step" data-sway-step="feedback" hidden><div class="sway-dots"><i></i><i></i><i class="active"></i></div><p class="sway-kicker">Guide 3 of 3</p><h3>Feel the finish, then try the results</h3><p class="sway-copy">When collection is complete, your phone vibrates and the results appear. You can try each suggested curve on the crib before choosing which one to save.</p><div class="sway-guide-visual"><svg viewBox="0 0 220 190" fill="none"><rect x="76" y="25" width="68" height="128" rx="17" fill="#fff" stroke="#6c38b0" stroke-width="3"/><circle cx="110" cy="136" r="4" fill="#6c38b0"/><path d="M91 67h39M91 83h28M91 99h34" stroke="#b7a4df" stroke-width="5" stroke-linecap="round"/><circle cx="143" cy="47" r="23" fill="#6c38b0"/><path d="m132 47 8 8 15-17" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 58c-10 9-13 22-8 34m112-34c10 9 13 22 8 34" stroke="#a88ceb" stroke-width="3" stroke-linecap="round"/><path d="m45 85 6 8 8-6m116-2-6 8-8-6" stroke="#a88ceb" stroke-width="3" stroke-linejoin="round"/><path d="M54 168c26-14 41 12 65-4s33 7 48-1" stroke="#6c38b0" stroke-width="4" stroke-linecap="round"/></svg></div><div class="sway-tip"><strong>Try first</strong><span>Starting a preview lets you observe how the crib moves with that curve before saving it.</span></div><div class="sway-actions"><button class="sway-primary" id="finishSwayGuide" data-sway-next="ready">Finish guide</button></div></div>
+      <div class="sway-step sway-recording" data-sway-step="ready" hidden><p class="sway-kicker">Ready to collect</p><h3>Find your natural rhythm</h3><div class="sway-illustration"><svg viewBox="0 0 220 190" fill="none"><path d="M46 130c35-24 93-24 128 0" stroke="#d8cdf2" stroke-width="18" stroke-linecap="round"/><path d="M58 78c-13 10-17 27-11 42m115-42c13 10 17 27 11 42" stroke="#8f6bd0" stroke-width="4" stroke-linecap="round"/><rect x="83" y="31" width="54" height="104" rx="14" fill="#fff" stroke="#6c38b0" stroke-width="3"/><path d="M95 82c8-20 17 19 25-3s13 13 18-2" stroke="#8f6bd0" stroke-width="4" stroke-linecap="round"/></svg></div><p class="sway-motion-hint">Secure the phone, settle into your usual soothing hold, and tap Start when you are ready.</p><div class="sway-actions"><button class="sway-primary" data-sway-next="countdown">Start collection</button></div></div>
+      <div class="sway-step sway-countdown" data-sway-step="countdown" hidden><p class="sway-kicker">Get ready</p><h3>Keep still until recording begins</h3><div class="sway-countdown-number" id="swayCountdownNumber">3</div><p class="sway-motion-hint">Hold your starting position. Your motion will be collected after the countdown.</p></div>
+      <div class="sway-step sway-recording" data-sway-step="record" hidden><p class="sway-kicker">Step 2 of 2</p><h3>Rock at your natural pace</h3><div class="sway-record-orb"><span class="sway-timer" id="swayTimer">00:10</span></div><p class="sway-motion-hint" id="swayMotionHint">Begin gently. Keep the movement smooth and repeat the rhythm that feels most natural.</p><button class="sway-stop" id="finishSwayRecording">Finish recording</button></div>
+      <div class="sway-step sway-results" data-sway-step="results" hidden><p class="sway-kicker">Recording complete</p><h3>This motion may feel close to your sway</h3><p class="sway-copy">We found one motion that reflects the rhythm you just recorded. Preview it on the crib before saving.</p><div class="sway-results-list"><button class="sway-result selected" data-sway-curve="Curve 3"><strong>Curve 3 · Gentle Arc</strong><p>Soft side-to-side motion with a steady return.</p><span class="sway-try">▶ Try this motion</span></button></div><div class="sway-actions"><button class="sway-secondary" data-sway-next="ready">Record again</button><button class="sway-primary" id="saveSwayChoice">Save Curve 3</button></div></div>
+      <div class="sway-step" data-sway-step="history" hidden><p class="sway-kicker">Past recordings</p><h3>Your sway history</h3><p class="sway-copy">Revisit previous sessions and the motion you saved from each one.</p><div class="sway-history-list" id="swayHistoryList"></div><div class="sway-actions"><button class="sway-primary" data-sway-next="ready">Create another recording</button></div></div>
+      <div class="sway-step sway-history-detail" data-sway-step="history-detail" hidden><p class="sway-kicker">Recording details</p><h3 id="swayHistoryDetailTitle">Saved sway</h3><p class="sway-copy">This was the motion recommended for this recording. You can preview it or apply it to My Sway.</p><p class="sway-history-detail-time" id="swayHistoryDetailTime"></p><div class="sway-results-list" id="swayHistoryDetailList"></div><div class="sway-actions"><button class="sway-secondary" id="backToSwayHistory" type="button">Back</button><button class="sway-primary" id="applySwayHistoryCurve" type="button">Apply motion</button></div></div>
+    </section>
+    <section class="noise-sheet" id="noiseSheet" aria-hidden="true" aria-label="White Noise settings">
+      <button class="sheet-close" id="noiseClose" aria-label="Close"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <h2 class="noise-title">White Noise</h2>
+      <div class="noise-volume"><svg class="icon" id="noiseVolumeIcon" viewBox="0 0 24 24"><path d="m10 7-4 4H3v2h3l4 4z"/></svg><input id="volumeSlider" type="range" min="0" max="100" value="53" aria-label="White noise volume"><svg class="icon" viewBox="0 0 24 24"><path d="m10 7-4 4H3v2h3l4 4zM14 9c2 2 2 4 0 6m3-9c4 4 4 8 0 12"/></svg></div>
+      <h3 class="noise-label">Music Category</h3>
+      <div class="noise-categories"><button class="category-chip selected">Nature Sounds</button><button class="category-chip">Mom’s Lullaby</button><button class="category-chip">Common White Noise</button></div>
+      <div class="song-list">
+        <button class="song selected"><img class="song-cover" src="figma-baby-crib-assets/noise-moon.png" alt=""><span class="song-name">Moon Lullaby</span><span class="playing-wave"><i></i><i></i><i></i></span></button>
+        <button class="song"><img class="song-cover" src="figma-baby-crib-assets/noise-cloud.jpg" alt=""><span class="song-name">Cotton Cloud</span><span class="playing-wave"><i></i><i></i><i></i></span></button>
+        <button class="song"><img class="song-cover" src="figma-baby-crib-assets/noise-stars.jpg" alt=""><span class="song-name">Little Stars, Close Your Eyes</span><span class="playing-wave"><i></i><i></i><i></i></span></button>
+        <button class="song"><img class="song-cover" src="figma-baby-crib-assets/noise-cloud.jpg" alt=""><span class="song-name">Cotton Cloud</span><span class="playing-wave"><i></i><i></i><i></i></span></button>
+        <button class="song"><img class="song-cover" src="figma-baby-crib-assets/noise-river.jpg" alt=""><span class="song-name">The Sleepy River Song</span><span class="playing-wave"><i></i><i></i><i></i></span></button>
+      </div>
+      <div class="home-indicator"></div>
+    </section>
+    <section class="settings-page" id="settingsPage" aria-hidden="true" aria-label="Settings">
+      <div class="settings-status"><span class="time">9:41</span><div class="levels"><img class="cell" src="figma-baby-crib-assets/cellular.svg" alt=""><img class="wifi" src="figma-baby-crib-assets/wifi.svg" alt=""><img class="battery" src="figma-baby-crib-assets/battery.svg" alt=""></div></div>
+      <header class="settings-header"><button class="settings-back" id="settingsBack" aria-label="Back"><svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><h1>Settings</h1><span></span></header>
+      <div class="settings-scroll">
+        <button class="device-card settings-action" data-setting="BS-C1"><img class="device-image" src="figma-baby-crib-assets/smart-crib-transparent.png" alt="Smart baby crib"><span class="device-info"><span class="device-name">BS-C1</span><span class="device-meta">Connected</span></span><i class="settings-chevron"></i></button>
+        <div class="quick-grid"><button class="quick-card settings-action" data-setting="Smart Care"><svg class="icon" viewBox="0 0 24 24"><path d="M4 11v7c0 2 1 3 3 3h10c2 0 3-1 3-3v-7M7 16v2m4-5v5m4-3v3m4-13v5M16.5 7.5 19 10l2.5-2.5M3 7h9M8 4l4 3-4 3"/></svg><span>Smart Care</span></button><button class="quick-card settings-action" data-setting="Cloud Storage"><svg class="icon" viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1 0-10 6 6 0 0 1 11 2 4 4 0 0 1-1 8M12 13v8m-3-3 3 3 3-3"/></svg><span>Cloud Storage</span></button></div>
+        <section class="settings-section"><h2 class="settings-section-title">Baby Profile</h2><div class="settings-group"><button class="settings-row baby-profile-row" id="babyProfileRow"><span class="baby-avatar" id="babyProfileAvatar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20c.5-4 2.7-6 6.5-6s6 2 6.5 6M8.5 7.5c-1.2-.7-1.7-1.7-1.4-3M15.5 7.5c1.2-.7 1.7-1.7 1.4-3"/></svg></span><span class="setting-copy"><span id="babyProfileName">No baby linked</span><span class="setting-subtitle" id="babyProfileMeta">Link your baby to personalize care and monitoring</span></span><span class="row-note" id="babyProfileAction">Link</span><i class="settings-chevron" style="margin-left:10px"></i></button></div></section>
+        <section class="settings-section"><h2 class="settings-section-title">Auto Soothing Settings</h2><div class="settings-group"><div class="settings-row"><span>Auto Soothing</span><button class="switch" id="autoSoothingSwitch" type="button" role="switch" aria-checked="false" aria-label="Auto Soothing"></button></div><button class="settings-row" id="motionLimitRow"><span>Motion Level Limit</span><span class="row-note" id="motionLimitValue">Level 3</span><svg class="row-lock" id="motionRowLock" viewBox="0 0 24 24" aria-label="Locked" hidden><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><i class="settings-chevron" style="margin-left:10px"></i></button><button class="settings-row" id="volumeLimitRow"><span>Soothing Sound Volume Limit</span><span class="row-note" id="volumeLimitValue">50%</span><svg class="row-lock" id="volumeRowLock" viewBox="0 0 24 24" aria-label="Locked" hidden><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><i class="settings-chevron" style="margin-left:10px"></i></button><button class="settings-row" id="soothingSoundRow"><span>Soothing Sound</span><span class="row-note" id="soothingSoundValue">Ocean Waves</span><i class="settings-chevron" style="margin-left:10px"></i></button><button class="settings-row with-subtitle" id="restartDelayRow"><span class="setting-copy"><span>Detection Restart Delay</span><span class="setting-subtitle">Time before detection resumes after exiting Auto Soothing</span></span><span class="row-note" id="restartDelayValue">1 min</span><i class="settings-chevron" style="margin-left:10px"></i></button></div></section>
+        <section class="settings-section"><h2 class="settings-section-title">Camera Management</h2><div class="settings-group"><button class="settings-row settings-action" data-setting="Video Management"><span>Video Management</span><i class="settings-chevron"></i></button><button class="settings-row settings-action" data-setting="Storage Settings"><span>Storage Settings</span><i class="settings-chevron"></i></button><button class="settings-row settings-action" data-setting="More Settings"><span>More Settings</span><i class="settings-chevron"></i></button></div></section>
+        <section class="settings-section"><h2 class="settings-section-title">Notification Settings</h2><div class="settings-group"><button class="settings-row settings-action" data-setting="Notifications"><span>Notifications</span><i class="settings-chevron"></i></button><button class="settings-row settings-action" data-setting="Do Not Disturb"><span>Do Not Disturb</span><i class="settings-chevron"></i></button></div></section>
+        <section class="settings-section"><h2 class="settings-section-title">General Settings</h2><div class="settings-group"><button class="settings-row settings-action" data-setting="Customer Support"><span>Customer Support</span><i class="settings-chevron"></i></button><button class="settings-row settings-action" data-setting="Firmware Update"><span>Firmware Update</span><span class="row-note">New Version</span><i class="new-dot"></i><i class="settings-chevron" style="margin-left:8px"></i></button><button class="settings-row settings-action" data-setting="Share Device"><span>Share Device</span><i class="settings-chevron"></i></button></div></section>
+        <button class="delete-device" id="deleteDevice">Remove Device</button>
+      </div>
+      <div class="settings-home"></div>
+      <div class="limit-scrim" id="limitScrim"></div>
+      <section class="limit-sheet" id="limitSheet" aria-hidden="true">
+        <header class="limit-sheet-head"><button class="limit-close" id="limitClose" aria-label="Close"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h2 id="limitTitle">Motion Level Limit</h2><button class="volume-lock" id="motionLock" type="button" aria-label="Lock motion level" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="lock-shackle" d="M11 14V10.5a5 5 0 0 1 9.2-2.7"/><rect x="7.5" y="14" width="17" height="12" rx="2.5"/></svg></button><button class="volume-lock" id="volumeLock" type="button" aria-label="Lock volume" aria-pressed="false" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path class="lock-shackle" d="M11 14V10.5a5 5 0 0 1 9.2-2.7"/><rect x="7.5" y="14" width="17" height="12" rx="2.5"/></svg></button></header>
+        <div class="limit-panel" id="motionLimitPanel"><div class="limit-levels"><button class="limit-level-btn">Still</button><button class="limit-level-btn">1</button><button class="limit-level-btn">2</button><button class="limit-level-btn selected">3</button><button class="limit-level-btn">4</button></div><p class="limit-helper" id="motionLimitHelper">Auto Soothing adjusts motion up to the selected level</p></div>
+        <div class="limit-panel" id="volumeLimitPanel" hidden><div class="limit-volume"><svg class="icon" id="limitVolumeIcon" viewBox="0 0 24 24"><path d="m10 7-4 4H3v2h3l4 4z"/></svg><input id="limitVolumeSlider" type="range" min="0" max="100" value="50" aria-label="Volume Limit"><svg class="icon" viewBox="0 0 24 24"><path d="m10 7-4 4H3v2h3l4 4zM14 9c2 2 2 4 0 6m3-9c4 4 4 8 0 12"/></svg></div><p class="limit-value" id="limitVolumeReadout">50%</p><p class="limit-helper" id="volumeLimitHelper">Auto Soothing adjusts volume within the allowed range</p></div>
+        <div class="limit-panel" id="restartDelayPanel" hidden><div class="limit-levels restart-delay-options"><button class="restart-delay-btn">Now</button><button class="restart-delay-btn selected">1 min</button><button class="restart-delay-btn">5 min</button><button class="restart-delay-btn">10 min</button><button class="restart-delay-btn">30 min</button></div><p class="limit-helper">Baby status detection restarts after this delay when Auto Soothing is exited</p></div>
+        <div class="limit-panel" id="soothingSoundPanel" hidden><h3 class="noise-label">Music Category</h3><div class="sound-category-list"><button class="sound-category-chip selected">Nature Sounds</button><button class="sound-category-chip">Mom’s Lullaby</button><button class="sound-category-chip">Common White Noise</button></div><div class="soothing-sound-options"><button class="soothing-sound-btn selected"><img src="figma-baby-crib-assets/noise-moon.png" alt=""><span>Ocean Waves</span><i class="sound-check"></i></button><button class="soothing-sound-btn"><img src="figma-baby-crib-assets/noise-cloud.jpg" alt=""><span>Moon Lullaby</span><i class="sound-check"></i></button><button class="soothing-sound-btn"><img src="figma-baby-crib-assets/noise-stars.jpg" alt=""><span>Cotton Cloud</span><i class="sound-check"></i></button><button class="soothing-sound-btn"><img src="figma-baby-crib-assets/noise-river.jpg" alt=""><span>The Sleepy River Song</span><i class="sound-check"></i></button></div></div>
+        <div class="limit-panel baby-profile-panel" id="babyProfilePanel" hidden><div id="babyUnboundState"><div class="baby-picker-illustration" aria-hidden="true"><svg viewBox="0 0 96 96" fill="none"><defs><radialGradient id="babyMoonGlow" cx="0" cy="0" r="1" gradientTransform="translate(48 42) rotate(72) scale(43)"><stop stop-color="#ff9b91"/><stop offset=".48" stop-color="#f3b9ff"/><stop offset="1" stop-color="#e7e0ff"/></radialGradient></defs><circle cx="48" cy="43" r="31" fill="url(#babyMoonGlow)"/><circle cx="58" cy="31" r="24" fill="#fff"/><path d="M34 57c-9 1-15 7-14 14 1 6 8 8 13 4 0 8 9 12 15 7 3 8 14 7 18 0 8 3 16-4 15-12-1-10-10-13-18-6-5-2-9 1-11 5-4-2-9-1-11 3Z" fill="#fff" stroke="#211a25" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 10c1 8 5 12 13 14-8 1-12 5-14 13-1-8-5-12-13-14 8-1 12-5 14-13Z" fill="#fff" stroke="#211a25" stroke-width="2.5" stroke-linejoin="round"/></svg></div><h3 class="baby-picker-title">Which baby is this crib for?</h3><p class="baby-picker-description">Select your baby to personalize motion and sleep<br>routines for their growth stage.</p><div class="baby-picker-list"><button class="baby-reference-action profile selected" data-reference-baby="Baby Chloe" data-reference-meta="2026/02/20"><span class="baby-picker-avatar"><img src="figma-baby-crib-assets/care-event-face.png" alt=""></span><span class="baby-picker-copy"><strong>Baby Chloe</strong><small>2026/02/20</small></span></button><button class="baby-reference-action profile" data-reference-baby="Baby Name" data-reference-meta="2024/02/20"><span class="baby-picker-avatar"></span><span class="baby-picker-copy"><strong>Baby Name</strong><small>2024/02/20</small></span></button><button class="baby-reference-action profile" data-reference-baby="Baby Name" data-reference-meta="2022/02/20"><span class="baby-picker-avatar"></span><span class="baby-picker-copy"><strong>Baby Name</strong><small>2022/02/20</small></span></button></div><button class="baby-add-another" id="addReferenceBaby"><span class="plus">+</span><span>Add another baby</span></button><button class="baby-primary" id="beginBabyBinding">Link My Baby</button></div><div id="babyChooserState" hidden><h3>Select a Baby Profile</h3><p class="baby-description">Choose the baby who will use this smart crib.</p><div class="baby-options"><button class="baby-option" data-baby-name="Mia" data-baby-meta="6 months · Female"><span class="baby-avatar">M</span><span><strong>Mia</strong><small>6 months · Female</small></span><i class="settings-chevron"></i></button><button class="baby-option" data-baby-name="Leo" data-baby-meta="8 months · Male"><span class="baby-avatar">L</span><span><strong>Leo</strong><small>8 months · Male</small></span><i class="settings-chevron"></i></button></div></div><div id="babyBoundState" hidden><div class="baby-bound-card"><span class="baby-avatar" id="boundBabyAvatar">M</span><span><strong id="boundBabyName">Mia</strong><small id="boundBabyMeta">6 months · Female</small><small>Linked to BS-C1</small></span></div><div class="baby-bound-actions"><button class="baby-danger" id="unbindBaby">Unlink</button><button class="baby-secondary" id="changeBaby">Link Another Baby</button></div></div></div>
+      </section>
+    </section>
+    <div class="mode-confirm-scrim" id="modeConfirmScrim" aria-hidden="true"><section class="mode-confirm" role="dialog" aria-modal="true" aria-labelledby="modeConfirmTitle"><h2 id="modeConfirmTitle">Switch to Auto Soothing?</h2><p>Switching modes will stop the currently running Flex Mode.</p><div class="mode-confirm-actions"><button class="mode-confirm-cancel" id="modeConfirmCancel" type="button">Cancel</button><button class="mode-confirm-accept" id="modeConfirmAccept" type="button">Stop &amp; Switch</button></div></section></div>
+    <div class="mode-confirm-scrim" id="swayPreviewConfirm" aria-hidden="true"><section class="mode-confirm" role="dialog" aria-modal="true" aria-labelledby="swayPreviewConfirmTitle"><h2 id="swayPreviewConfirmTitle">Preview this motion?</h2><p>The smart crib will physically move during the preview. Make sure no baby is inside the crib before continuing.</p><div class="mode-confirm-actions"><button class="mode-confirm-cancel" id="swayPreviewCancel" type="button">Cancel</button><button class="mode-confirm-accept" id="swayPreviewAccept" type="button">Start Preview</button></div></section></div>
+    <div class="mode-confirm-scrim" id="swayDeleteConfirm" aria-hidden="true"><section class="mode-confirm" role="alertdialog" aria-modal="true" aria-labelledby="swayDeleteConfirmTitle" aria-describedby="swayDeleteConfirmCopy"><h2 id="swayDeleteConfirmTitle">Delete this recording?</h2><p id="swayDeleteConfirmCopy">This recording will be permanently removed from My Sway history.</p><div class="mode-confirm-actions"><button class="mode-confirm-cancel" id="swayDeleteCancel" type="button">Keep Recording</button><button class="mode-confirm-danger" id="swayDeleteAccept" type="button">Delete</button></div></section></div>
+    <div class="mode-confirm-scrim" id="swayLevelConfirm" aria-hidden="true"><section class="mode-confirm sway-level-confirm" role="dialog" aria-modal="true" aria-labelledby="swayLevelConfirmTitle"><h2 id="swayLevelConfirmTitle">Choose a motion level</h2><p>Your current motion level differs from the recommended level saved with My Sway.</p><div class="sway-level-summary"><span>Current<strong id="swayCurrentLevel">Level 3</strong></span><span>Recommended<strong id="swayRecommendedLevel">Level 2</strong></span></div><div class="mode-confirm-actions"><button class="mode-confirm-cancel" id="useCurrentSwayLevel" type="button">Use Current</button><button class="mode-confirm-accept" id="useRecommendedSwayLevel" type="button">Use Recommended</button></div><label class="sway-level-reminder"><input id="disableSwayLevelReminder" type="checkbox">Don’t remind me again</label></section></div>
+    <div class="toast" id="toast" role="status"></div>
+  </main>
+  <script>
+    const toast = document.getElementById('toast'); let toastTimer;
+    function showToast(text){ toast.textContent=text; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>toast.classList.remove('show'),1300); }
+    document.querySelectorAll('[data-toast]').forEach(el=>el.addEventListener('click',()=>showToast(el.dataset.toast)));
+    document.querySelectorAll('[data-choice]').forEach(el=>el.addEventListener('click',()=>{ if(el.dataset.choice.startsWith('Motion Curve')||el.dataset.choice.startsWith('Curve')){ openMotionSheet(); return; } if(el.dataset.choice==='Ocean Waves'){ openNoiseSheet(); return; } }));
+    const mainPlay=document.getElementById('mainPlay'); let playing=false,autoPlaying=false;
+    mainPlay.addEventListener('click',()=>{const hero=document.querySelector('.hero'),isAuto=hero.classList.contains('auto-running');if(isAuto){if(autoPlaying)stopAutoCardSequence(true);else startAutoCardSequence();}else{playing=!playing;hero.classList.toggle('running',playing);mainPlay.setAttribute('aria-label',playing?'Pause Flex Mode':'Start Flex Mode');mainPlay.innerHTML=playing?'<svg viewBox="0 0 24 24"><path d="M8 7h3v10H8zm5 0h3v10h-3z"/></svg>':'<svg viewBox="0 0 24 24"><path d="m9 7 8 5-8 5z"/></svg>';}});
+    const sw=document.getElementById('lightSwitch'); sw.addEventListener('click',()=>{const on=sw.classList.toggle('on');sw.setAttribute('aria-checked',on);showToast(`Night Light ${on?'on':'off'}`);});
+    document.getElementById('mute').addEventListener('click',()=>showToast('Camera audio muted'));
+    document.getElementById('fullscreen').addEventListener('click',()=>{const p=document.querySelector('.phone'); if(!document.fullscreenElement) p.requestFullscreen?.(); else document.exitFullscreen?.();});
+    document.querySelectorAll('.nav-btn').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.nav-btn').forEach(n=>n.classList.remove('active'));btn.classList.add('active');}));
+    const motionSheet=document.getElementById('motionSheet'),sheetScrim=document.getElementById('sheetScrim');
+    function openMotionSheet(){motionSheet.classList.add('open');sheetScrim.classList.add('show');motionSheet.setAttribute('aria-hidden','false');}
+    function closeMotionSheet(){motionSheet.classList.remove('open');sheetScrim.classList.remove('show');motionSheet.setAttribute('aria-hidden','true');}
+    document.getElementById('sheetClose').addEventListener('click',closeMotionSheet); sheetScrim.addEventListener('click',closeMotionSheet);
+    document.querySelector('.curve-grid').addEventListener('click',event=>{const card=event.target.closest('.curve-card');if(card)handleCurveCardSelection(card);});
+    document.querySelectorAll('.level-btn').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.level-btn').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');}));
+    document.getElementById('monitorSwitch').addEventListener('click',e=>{const on=e.currentTarget.classList.toggle('on');e.currentTarget.setAttribute('aria-checked',on);});
+    const swayFlow=document.getElementById('swayFlow'),swayHelp=document.getElementById('swayHelp'),swayTimer=document.getElementById('swayTimer'),swayMotionHint=document.getElementById('swayMotionHint'),swayCountdownNumber=document.getElementById('swayCountdownNumber'),swayIntroStep=document.querySelector('[data-sway-step="intro"]'),saveSwayChoiceButton=document.getElementById('saveSwayChoice'),swayCollectionMinSeconds=10,swayCollectionMaxSeconds=20,swayDemoSeconds=10;let swayCountdown=0,swaySeconds=swayDemoSeconds,selectedSwayCurve='Curve 3',swayGuideCompleted=false,swayGuideReviewing=false,swayFirstCapturePending=false;swayTimer.hidden=true;swayTimer.insertAdjacentHTML('afterend','<span class="sway-live-motion" id="swayLiveMotion" data-direction="horizontal"><svg viewBox="0 0 168 92" aria-hidden="true"><path class="sway-live-grid" d="M0 23h168M0 46h168M0 69h168"/><path class="sway-live-path sway-live-horizontal" d="M4 46 C14 22 27 22 38 46 S62 70 74 46 S98 22 110 46 S134 70 164 46"/><circle class="sway-live-dot" r="5" cx="0" cy="0"/></svg><span class="sway-direction" id="swayDirectionLabel">Gentle side-to-side sway</span></span><span class="sway-capture-label">LIVE MOTION CAPTURE</span>');swayIntroStep.querySelector('[data-sway-next="placement"]').textContent='Next';
+    const swayLiveMotion=document.getElementById('swayLiveMotion'),swayDirectionLabel=document.getElementById('swayDirectionLabel'),swayMotionDirections=[['horizontal','Gentle side-to-side sway'],['horizontal','Steady side-to-side rhythm'],['horizontal','Natural side-to-side sway']];
+    function renderSwayMotionDirection(index){const direction=swayMotionDirections[index%swayMotionDirections.length];swayLiveMotion.dataset.direction=direction[0];swayDirectionLabel.textContent=direction[1];}
+    const swayCurvePaths={'Curve 3':'M2 18c3-17 8 5 12-7s6 6 8-2','Curve 1':'M2 18c4-16 8 4 12-8s5 5 8 1','Curve 5':'M2 17c4-15 7 7 12-6s5 8 8 1'},swayRecommendedLevels={'Curve 3':'Level 3','Curve 1':'Level 2','Curve 5':'Level 2'},swayCurveDetails={'Curve 3':{name:'Curve 3 · Gentle Arc',description:'Soft side-to-side motion with a steady return.'},'Curve 1':{name:'Curve 1 · Calm Drift',description:'A slower rhythm with slightly longer pauses.'},'Curve 5':{name:'Curve 5 · Cozy Sway',description:'A rounded movement with a lighter finish.'}};
+    document.querySelectorAll('.sway-result').forEach(card=>{card.dataset.recommendedLevel=swayRecommendedLevels[card.dataset.swayCurve];card.insertAdjacentHTML('afterbegin',`<span class="sway-result-curve" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${swayCurvePaths[card.dataset.swayCurve]}"/></svg></span>`);card.querySelector('.sway-try').insertAdjacentHTML('beforebegin',`<span class="sway-level">Recommended · ${card.dataset.recommendedLevel}</span>`);card.querySelector('.sway-try').textContent='▶ Preview on crib';});
+    const swayLevelConfirm=document.getElementById('swayLevelConfirm'),swayCurrentLevel=document.getElementById('swayCurrentLevel'),swayRecommendedLevel=document.getElementById('swayRecommendedLevel'),disableSwayLevelReminder=document.getElementById('disableSwayLevelReminder');let pendingSwayLevelCard=null,swayLevelPromptPreference='';try{swayLevelPromptPreference=localStorage.getItem('mySwayLevelPreference')||'';}catch(error){}
+    function getMotionLevel(){const value=document.querySelector('.level-btn.selected')?.textContent||'3';return value==='Still'?'Still':`Level ${value}`;}
+    function setMotionLevel(level){const target=[...document.querySelectorAll('.level-btn')].find(btn=>(btn.textContent==='Still'?'Still':`Level ${btn.textContent}`)===level);if(!target)return;document.querySelectorAll('.level-btn').forEach(btn=>btn.classList.toggle('selected',btn===target));}
+    function selectCurveCard(card){document.querySelectorAll('.curve-card').forEach(x=>x.classList.remove('selected'));card.classList.add('selected');document.querySelector('[data-choice="Motion Curve 3"] .choice-title').textContent=card.classList.contains('saved-sway-record')?'My Sway':card.querySelector('span').textContent;}
+    function rememberSwayLevelPreference(preference){if(!disableSwayLevelReminder.checked)return;swayLevelPromptPreference=preference;try{localStorage.setItem('mySwayLevelPreference',preference);}catch(error){}}
+    function closeSwayLevelConfirm(){swayLevelConfirm.classList.remove('show');swayLevelConfirm.setAttribute('aria-hidden','true');pendingSwayLevelCard=null;disableSwayLevelReminder.checked=false;}
+    function resolveSwayLevelChoice(useRecommended){const card=pendingSwayLevelCard;if(!card)return;rememberSwayLevelPreference(useRecommended?'recommended':'current');if(useRecommended)setMotionLevel(card.dataset.recommendedLevel);selectCurveCard(card);closeSwayLevelConfirm();}
+    function handleCurveCardSelection(card){if(!card.classList.contains('saved-sway-record')){selectCurveCard(card);return;}const currentLevel=getMotionLevel(),recommendedLevel=card.dataset.recommendedLevel;if(!recommendedLevel||currentLevel===recommendedLevel){selectCurveCard(card);return;}if(swayLevelPromptPreference){if(swayLevelPromptPreference==='recommended')setMotionLevel(recommendedLevel);selectCurveCard(card);return;}pendingSwayLevelCard=card;swayCurrentLevel.textContent=currentLevel;swayRecommendedLevel.textContent=recommendedLevel;document.getElementById('useCurrentSwayLevel').textContent=`Keep ${currentLevel}`;document.getElementById('useRecommendedSwayLevel').textContent=`Use ${recommendedLevel}`;swayLevelConfirm.classList.add('show');swayLevelConfirm.setAttribute('aria-hidden','false');}
+    document.getElementById('useCurrentSwayLevel').addEventListener('click',()=>resolveSwayLevelChoice(false));
+    document.getElementById('useRecommendedSwayLevel').addEventListener('click',()=>resolveSwayLevelChoice(true));
+    function selectSwayResult(card){document.querySelectorAll('[data-sway-step="results"] .sway-result').forEach(x=>x.classList.remove('selected'));card.classList.add('selected');selectedSwayCurve=card.dataset.swayCurve;saveSwayChoiceButton.textContent=`Save ${selectedSwayCurve}`;}
+    window.__selectSwayResult=selectSwayResult;
+    selectSwayResult(document.querySelector('.sway-result.selected'));
+    const swayPreviewConfirm=document.getElementById('swayPreviewConfirm');let swayPreviewSafetyConfirmed=false,pendingSwayPreviewCard=null,activeSwayPreviewCard=null,swayPreviewTimer=0;
+    function closeSwayPreviewConfirm(){swayPreviewConfirm.classList.remove('show');swayPreviewConfirm.setAttribute('aria-hidden','true');pendingSwayPreviewCard=null;}
+    function stopSwayPreview(){window.clearTimeout(swayPreviewTimer);swayPreviewTimer=0;flexHero.classList.remove('running');if(activeSwayPreviewCard){activeSwayPreviewCard.classList.remove('previewing');activeSwayPreviewCard.querySelector('.sway-try').textContent='▶ Preview on crib';activeSwayPreviewCard=null;}}
+    function startSwayPreview(card){stopSwayPreview();const curve=card.dataset.swayCurve||card.dataset.historyCurve;if(card.dataset.historyCurve)selectSwayHistoryDetailCard(card);else selectSwayResult(card);activeSwayPreviewCard=card;card.classList.add('previewing');card.querySelector('.sway-try').textContent='■ Stop preview';flexHero.classList.add('running');showToast(`Previewing ${curve} on the crib`);swayPreviewTimer=window.setTimeout(()=>{stopSwayPreview();showToast('Preview finished');},10000);}
+    function requestSwayPreview(card){if(activeSwayPreviewCard===card){stopSwayPreview();showToast('Preview stopped');return;}if(swayPreviewSafetyConfirmed){startSwayPreview(card);return;}pendingSwayPreviewCard=card;swayPreviewConfirm.classList.add('show');swayPreviewConfirm.setAttribute('aria-hidden','false');}
+    document.getElementById('swayPreviewCancel').addEventListener('click',closeSwayPreviewConfirm);
+    document.getElementById('swayPreviewAccept').addEventListener('click',()=>{const card=pendingSwayPreviewCard;swayPreviewSafetyConfirmed=true;closeSwayPreviewConfirm();if(card)startSwayPreview(card);});
+    document.querySelector('[data-sway-step="placement"] .sway-copy').textContent='After you tap Start, begin your usual soothing motion at your own pace. The 3-second countdown ends, then motion data collection starts automatically.';
+    const swayFeedbackStep=document.querySelector('[data-sway-step="feedback"]');swayFeedbackStep.querySelector('.sway-copy').textContent='When collection is complete, tap a suggested curve to preview it on the smart crib. The crib will really move during a preview, so first make sure no baby is inside. Then choose the curve you want to save.';swayFeedbackStep.querySelector('.sway-tip span').textContent='Safety check: previews start real crib movement. Keep the crib empty before trying any curve.';swayFeedbackStep.querySelector('[data-sway-next="ready"]').textContent='Got it';
+    const swayReadyStep=document.querySelector('[data-sway-step="ready"]');swayReadyStep.querySelector('.sway-illustration').innerHTML=swayIntroStep.querySelector('.sway-illustration').innerHTML;swayReadyStep.querySelector('.sway-motion-hint').textContent='Tap Start and begin at your own pace. The first vibration means collection has started; a second vibration means it is complete.';
+    const swayCountdownStep=document.querySelector('[data-sway-step="countdown"]');swayCountdownStep.querySelector('h3').textContent='Start rocking when the countdown ends';swayCountdownStep.querySelector('.sway-motion-hint').textContent='Motion data collection starts automatically when the 3-second countdown ends.';
+    swayIntroStep.insertAdjacentHTML('afterbegin','<div class="sway-dots"><i class="active"></i><i></i><i></i></div>');swayIntroStep.querySelector('.sway-kicker').textContent='Guide 1 of 3';swayIntroStep.querySelector('h3').textContent='Simulate your natural soothing sway';swayIntroStep.querySelector('.sway-copy').textContent='Secure your phone along the inside of your wrist or forearm, close to your elbow. Then simulate your usual soothing motion—without holding your baby during collection.';swayIntroStep.querySelector('.sway-tip span').textContent='Safety first: place your baby in a safe spot before recording. This step is only a simulation of your usual soothing posture.';const swayPlacementStep=document.querySelector('[data-sway-step="placement"]');swayPlacementStep.querySelector('h3').textContent='Start moving when you’re ready';swayPlacementStep.querySelector('.sway-copy').textContent='After you tap Start, begin your usual soothing motion at your own pace. The 3-second countdown runs in the background, and collection begins automatically when it ends.';swayPlacementStep.querySelector('.sway-tip span').textContent='There’s no need to change your rhythm—the system will take care of the timing.';
+    swayPlacementStep.querySelector('.sway-copy').textContent='After you tap Start, begin your usual soothing motion at your own pace. The 3-second countdown ends, then motion data collection starts automatically.';
+    function showSwayStep(name){if(name!=='results'){stopSwayPreview();closeSwayPreviewConfirm();swayPreviewSafetyConfirmed=false;}swayHelp.hidden=!['ready','countdown','record'].includes(name);document.querySelectorAll('[data-sway-step]').forEach(step=>step.hidden=step.dataset.swayStep!==name);document.getElementById('readySwayHistory').hidden=name!=='ready'||swayFirstCapturePending||!swayHistoryRecords.length;if(name==='history')renderSwayHistory();if(name==='countdown')startSwayPreCountdown();if(name==='record')startSwayRecording();if(name==='results')requestAnimationFrame(()=>window.__enhanceSwayResults?.());}
+    function openSwayFlow(){swayGuideReviewing=false;swayFirstCapturePending=!swayGuideCompleted||!swayHistoryRecords.length;swayFlow.classList.add('open');swayFlow.setAttribute('aria-hidden','false');showSwayStep(swayGuideCompleted?'ready':'intro');}
+    function closeSwayFlow(){window.clearInterval(swayCountdown);stopSwayPreview();closeSwayPreviewConfirm();swayPreviewSafetyConfirmed=false;swayGuideReviewing=false;swayFlow.classList.remove('open');swayFlow.setAttribute('aria-hidden','true');}
+    function finishSwayRecording(){window.clearInterval(swayCountdown);swayCountdown=0;stopSwayPreview();swayPreviewSafetyConfirmed=false;navigator.vibrate?.(180);swayFlow.classList.remove('haptic');void swayFlow.offsetWidth;swayFlow.classList.add('haptic');window.setTimeout(()=>{swayFlow.classList.remove('haptic');showSwayStep('results');},340);}
+    function startSwayPreCountdown(){window.clearInterval(swayCountdown);let count=3;swayCountdownNumber.textContent=count;swayCountdown=window.setInterval(()=>{count-=1;if(count<=0){window.clearInterval(swayCountdown);showSwayStep('record');return;}swayCountdownNumber.textContent=count;},1000);}
+    function startSwayRecording(){window.clearInterval(swayCountdown);navigator.vibrate?.(100);swaySeconds=Math.min(swayCollectionMaxSeconds,Math.max(swayCollectionMinSeconds,swayDemoSeconds));renderSwayMotionDirection(0);swayMotionHint.textContent='Collecting your soothing rhythm. The live path reflects the movement currently being sensed.';swayCountdown=window.setInterval(()=>{swaySeconds-=1;renderSwayMotionDirection(Math.floor((swayDemoSeconds-swaySeconds)/2));if(swaySeconds===6)swayMotionHint.textContent='Your motion pattern is taking shape. Keep moving naturally.';if(swaySeconds===3)swayMotionHint.textContent='Almost complete. Continue at the same comfortable pace.';if(swaySeconds<=0)finishSwayRecording();},1000);}
+    document.getElementById('customSwayEntry').addEventListener('click',openSwayFlow);
+    swayHelp.addEventListener('click',()=>{window.clearInterval(swayCountdown);swayGuideReviewing=true;showSwayStep('intro');});
+    document.getElementById('finishSwayGuide').addEventListener('click',()=>{swayGuideCompleted=true;swayGuideReviewing=false;});
+    document.getElementById('swayClose').addEventListener('click',closeSwayFlow);
+    document.getElementById('swayBack').addEventListener('click',()=>{window.clearInterval(swayCountdown);const current=document.querySelector('[data-sway-step]:not([hidden])')?.dataset.swayStep,previous={placement:'intro',feedback:'placement',ready:'feedback',countdown:'ready',record:'ready',results:'ready','history-detail':'history'}[current];if(current==='history'){closeSwayFlow();return;}if(current==='intro'&&swayGuideReviewing){swayGuideReviewing=false;showSwayStep('ready');}else if(current==='intro'||(current==='ready'&&swayGuideCompleted&&!swayGuideReviewing))closeSwayFlow();else showSwayStep(previous||'intro');});
+    document.querySelectorAll('[data-sway-next]').forEach(btn=>btn.addEventListener('click',()=>{if(btn.closest('[data-sway-step="history"]')&&swayHistoryRecords.length>=10){showToast('My Sway limit reached · You can save up to 10 recordings.');return;}showSwayStep(btn.dataset.swayNext);}));
+    document.getElementById('finishSwayRecording').addEventListener('click',finishSwayRecording);
+    document.querySelectorAll('.sway-result').forEach(card=>card.addEventListener('click',event=>{selectSwayResult(card);if(event.target.closest('.sway-try'))requestSwayPreview(card);}));
+    const swayHistoryList=document.getElementById('swayHistoryList'),swayHistoryDetailList=document.getElementById('swayHistoryDetailList'),swayHistoryRecords=[],swayHistoryDataVersion='unified-my-sway-v3-no-placeholder';let activeSwayHistoryId=null,historySelectedCurve='';try{localStorage.removeItem('mySwayHistory');localStorage.removeItem('babyCrib.currentMySway.v3');localStorage.setItem('mySwayHistoryDataVersion',swayHistoryDataVersion);}catch(error){}
+    function persistSwayHistory(){try{localStorage.setItem('mySwayHistory',JSON.stringify(swayHistoryRecords.slice(0,10)));}catch(error){}}
+    function formatSwayHistoryTime(value){return new Intl.DateTimeFormat('en',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(value));}
+    function swayCurveIcon(curve,chosen=false){return `<span class="sway-history-curve${chosen?' chosen':''}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${swayCurvePaths[curve]}"/></svg></span>`;}
+    function syncMySwayEntry(preferredRecordId){const grid=document.querySelector('.curve-grid'),recordEntry=document.getElementById('customSwayEntry'),readyHistory=document.getElementById('readySwayHistory'),selectedId=preferredRecordId||document.querySelector('.saved-sway-record.selected')?.dataset.swayRecordId;grid.querySelectorAll('.saved-sway-record').forEach(card=>card.remove());const record=swayHistoryRecords.find(item=>item.id===selectedId)||swayHistoryRecords[0];if(record){const card=document.createElement('button');card.className='curve-card saved-sway-record';card.dataset.swayRecordId=record.id;card.dataset.basedOn=record.selectedCurve;card.dataset.recommendedLevel=record.recommendedLevel;card.innerHTML=`<span class="saved-sway-copy"><span>My Sway</span><small class="saved-sway-subtitle">${record.selectedCurve}</small></span><svg class="curve-line" viewBox="0 0 24 24"><path d="${swayCurvePaths[record.selectedCurve]}"/></svg>`;if(record.id===selectedId)card.classList.add('selected');grid.appendChild(card);}recordEntry.hidden=false;recordEntry.querySelector('span').textContent='Record My Sway';readyHistory.hidden=swayFirstCapturePending||!swayHistoryRecords.length;}
+    function renderSwayHistory(){swayHistoryList.innerHTML=swayHistoryRecords.length?swayHistoryRecords.map(record=>`<div class="sway-history-item" role="button" tabindex="0" data-history-id="${record.id}" aria-label="View ${record.selectedCurve} recording details"><span class="sway-history-curves">${swayCurveIcon(record.selectedCurve,true)}</span><span class="sway-history-copy"><strong>${swayCurveDetails[record.selectedCurve].name}</strong><span class="sway-history-level">Recommended · ${record.recommendedLevel}</span><span class="sway-history-time">${formatSwayHistoryTime(record.createdAt)}</span><span class="sway-history-view">View details <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></span><button class="sway-history-delete" type="button" data-delete-history="${record.id}" aria-label="Delete recording"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5"/></svg></button></div>`).join(''):'<div class="sway-history-empty">No saved recordings yet.</div>';}
+    function openSwayHistoryDetail(record){activeSwayHistoryId=record.id;historySelectedCurve=record.selectedCurve;document.getElementById('swayHistoryDetailTitle').textContent=swayCurveDetails[record.selectedCurve].name;document.getElementById('swayHistoryDetailTime').textContent=`Recorded ${formatSwayHistoryTime(record.createdAt)}`;const curve=record.selectedCurve,detail=swayCurveDetails[curve];swayHistoryDetailList.innerHTML=`<button class="sway-result selected" type="button" data-history-curve="${curve}"><span class="sway-result-curve" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${swayCurvePaths[curve]}"/></svg></span><strong>${detail.name}</strong><p>${detail.description}</p><span class="sway-level">Recommended · ${swayRecommendedLevels[curve]}</span><span class="sway-try">▶ Preview on crib</span></button>`;document.getElementById('applySwayHistoryCurve').textContent=`Apply ${historySelectedCurve}`;showSwayStep('history-detail');}
+    function selectSwayHistoryDetailCard(card){historySelectedCurve=card.dataset.historyCurve;swayHistoryDetailList.querySelectorAll('.sway-result').forEach(item=>item.classList.toggle('selected',item===card));document.getElementById('applySwayHistoryCurve').textContent=`Apply ${historySelectedCurve}`;}
+    function applySwayCurve(curve,recordId){const recommendedLevel=swayRecommendedLevels[curve],card=document.querySelector(`.saved-sway-record[data-sway-record-id="${recordId||''}"]`)||[...document.querySelectorAll('.saved-sway-record')].find(item=>item.dataset.basedOn===curve);if(card)selectCurveCard(card);setMotionLevel(recommendedLevel);document.querySelector('[data-choice="Motion Curve 3"] .choice-title').textContent='My Sway';return recommendedLevel;}
+    const swayDeleteConfirm=document.getElementById('swayDeleteConfirm'),swayDeleteConfirmCopy=document.getElementById('swayDeleteConfirmCopy');let pendingSwayDeleteId=null;
+    function closeSwayDeleteConfirm(){swayDeleteConfirm.classList.remove('show');swayDeleteConfirm.setAttribute('aria-hidden','true');pendingSwayDeleteId=null;}
+    function requestSwayHistoryDelete(record){pendingSwayDeleteId=record.id;swayDeleteConfirmCopy.textContent=`${swayCurveDetails[record.selectedCurve].name} will be permanently removed from My Sway history.`;swayDeleteConfirm.classList.add('show');swayDeleteConfirm.setAttribute('aria-hidden','false');}
+    swayHistoryList.addEventListener('click',event=>{const deleteButton=event.target.closest('[data-delete-history]');if(deleteButton){event.stopPropagation();const record=swayHistoryRecords.find(entry=>entry.id===deleteButton.dataset.deleteHistory);if(record)requestSwayHistoryDelete(record);return;}const item=event.target.closest('[data-history-id]'),record=item&&swayHistoryRecords.find(entry=>entry.id===item.dataset.historyId);if(record)openSwayHistoryDetail(record);});
+    document.getElementById('swayDeleteCancel').addEventListener('click',closeSwayDeleteConfirm);
+    document.getElementById('swayDeleteAccept').addEventListener('click',()=>{const index=swayHistoryRecords.findIndex(record=>record.id===pendingSwayDeleteId);if(index>=0)swayHistoryRecords.splice(index,1);persistSwayHistory();renderSwayHistory();syncMySwayEntry();closeSwayDeleteConfirm();showToast('Recording deleted');});
+    swayDeleteConfirm.addEventListener('click',event=>{if(event.target===swayDeleteConfirm)closeSwayDeleteConfirm();});
+    swayHistoryList.addEventListener('keydown',event=>{if(event.key!=='Enter'&&event.key!==' ')return;const item=event.target.closest('[data-history-id]'),record=item&&swayHistoryRecords.find(entry=>entry.id===item.dataset.historyId);if(record){event.preventDefault();openSwayHistoryDetail(record);}});
+    swayHistoryDetailList.addEventListener('click',event=>{const card=event.target.closest('[data-history-curve]');if(!card)return;selectSwayHistoryDetailCard(card);if(event.target.closest('.sway-try'))requestSwayPreview(card);});
+    document.getElementById('backToSwayHistory').addEventListener('click',()=>showSwayStep('history'));
+    document.getElementById('applySwayHistoryCurve').addEventListener('click',()=>{if(!historySelectedCurve)return;syncMySwayEntry(activeSwayHistoryId);const level=applySwayCurve(historySelectedCurve,activeSwayHistoryId);showToast(`${historySelectedCurve} applied · ${level}`);closeSwayFlow();});
+    saveSwayChoiceButton.addEventListener('click',()=>{if(swayHistoryRecords.length>=10){showToast('My Sway limit reached · You can save up to 10 recordings.');return;}const recommendedLevel=swayRecommendedLevels[selectedSwayCurve],record={id:`sway-${Date.now()}`,createdAt:new Date().toISOString(),duration:10,recommendations:[selectedSwayCurve],selectedCurve:selectedSwayCurve,recommendedLevel};swayHistoryRecords.unshift(record);swayFirstCapturePending=false;swayGuideCompleted=true;persistSwayHistory();renderSwayHistory();syncMySwayEntry(record.id);applySwayCurve(selectedSwayCurve,record.id);showToast(`My Sway saved · ${recommendedLevel} applied`);closeSwayFlow();});
+    renderSwayHistory();syncMySwayEntry();
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMotionSheet();closeNoiseSheet();}});
+    const noiseSheet=document.getElementById('noiseSheet');
+    function openNoiseSheet(){noiseSheet.classList.add('open');sheetScrim.classList.add('show');noiseSheet.setAttribute('aria-hidden','false');}
+    function closeNoiseSheet(){noiseSheet.classList.remove('open');sheetScrim.classList.remove('show');noiseSheet.setAttribute('aria-hidden','true');}
+    document.getElementById('noiseClose').addEventListener('click',closeNoiseSheet);
+    sheetScrim.addEventListener('click',closeNoiseSheet);
+    document.querySelectorAll('.category-chip').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.category-chip').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');}));
+    document.querySelectorAll('.song').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.song').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');const name=btn.querySelector('.song-name').textContent;document.querySelector('[data-choice="Ocean Waves"] .choice-title').textContent=name;}));
+    function updateVolumeIcon(icon,muted){icon.innerHTML=muted?'<path d="m10 7-4 4H3v2h3l4 4zM14 9l7 7m0-7-7 7"/>':'<path d="m10 7-4 4H3v2h3l4 4z"/>';}
+    document.getElementById('volumeSlider').addEventListener('input',e=>{const v=e.target.value;e.target.style.background=`linear-gradient(90deg,#b8a4ff 0%,#552c95 ${v}%,#e7e5e6 ${v}%)`;updateVolumeIcon(document.getElementById('noiseVolumeIcon'),v==='0');});
+    const settingsPage=document.getElementById('settingsPage');
+    const soothingStatus=document.getElementById('soothingStatus'),soothingTitle=soothingStatus.querySelector('.status-title'),soothingSubtitle=soothingStatus.querySelector('.status-subtitle'),soothingIcon=soothingStatus.querySelector('.listening-icon'),autoSoothingSwitch=document.getElementById('autoSoothingSwitch');
+    const soothingStages=[
+      {title:'Baby not detected in crib',subtitle:'Auto monitoring will begin when your baby returns.'},
+      {title:'Baby detected. Starting auto monitoring',subtitle:'Once active, the smart crib will continuously monitor your baby.'},
+      {title:'Watching over your baby around the clock',subtitle:'If your baby is about to wake or is awake, the smart crib will start Auto Soothing immediately.'},
+      {title:'Baby is waking / awake',subtitle:'The smart crib is starting Auto Soothing…',bed:true},
+      {title:'Smart crib is soothing your baby',subtitle:'Baby woke at 21:03 · Soothing for 3 minutes',bed:true,rocking:true}
+    ];
+    let soothingSequenceTimer=0,restartCountdownTimer=0,autoSoothingEnabled=false;
+    const flexHero=document.querySelector('.hero'),flexHeroTitle=flexHero.querySelector('h1'),autoRuntime=document.getElementById('autoRuntime'),autoScene=document.getElementById('autoScene'),autoSceneTitle=document.getElementById('autoSceneTitle'),autoSceneSubtitle=document.getElementById('autoSceneSubtitle'),runtimeMotion=document.getElementById('runtimeMotion'),runtimeSound=document.getElementById('runtimeSound'),runtimeMotionLock=document.getElementById('runtimeMotionLock'),runtimeSoundLock=document.getElementById('runtimeSoundLock');
+    const autoCardStages=[
+      {title:'Starting in-crib detection',subtitle:'Auto monitoring will begin after your baby is detected in the crib.'},
+      {title:'Baby detected. Starting auto monitoring',subtitle:'Once active, the smart crib will continuously monitor your baby.'},
+      {title:'Watching over your baby around the clock',subtitle:'If your baby is waking or awake, the smart crib will start Auto Soothing immediately.'},
+      {title:'Baby is waking / awake',subtitle:'The smart crib is starting Auto Soothing…'},
+      {title:'Auto Soothing in progress',subtitle:'Baby was detected waking at 21:03 · Soothing for 1 minute.'},
+      {title:'Soothing successful. Baby is asleep again',subtitle:'This soothing session lasted 1 minute. Monitoring will continue.'}
+    ];
+    let autoCardSequenceTimer=0,autoMetricsTimer=0,autoSceneHideTimer=0,autoMetricRenderTimer=0,autoCardStageIndex=-1,autoMetricIndex=0;
+    const autoMetricStates=[['Curve 3 · Level 3','Ocean Waves · 50%'],['Curve 2 · Level 4','Ocean Waves · 62%'],['Curve 4 · Level 2','Ocean Waves · 44%'],['Curve 3 · Level 3','Ocean Waves · 56%']];
+    const heroModeToggle=document.getElementById('heroModeToggle');
+    function renderHeroModeSelection(mode){const enabled=mode==='auto';heroModeToggle.classList.toggle('on',enabled);heroModeToggle.setAttribute('aria-checked',String(enabled));heroModeToggle.setAttribute('aria-label',`Soothing mode: ${enabled?'Auto':'Manual'}`);}
+    function clearAutoCardTimers(){window.clearTimeout(autoCardSequenceTimer);window.clearTimeout(autoSceneHideTimer);window.clearTimeout(autoMetricRenderTimer);window.clearInterval(autoMetricsTimer);autoCardSequenceTimer=0;autoSceneHideTimer=0;autoMetricRenderTimer=0;autoMetricsTimer=0;}
+    function setAutoPlayButton(running){autoPlaying=running;if(!running)flexHero.classList.remove('auto-active');mainPlay.setAttribute('aria-label',running?'Pause Auto Soothing':'Start Auto Soothing');mainPlay.innerHTML=running?'<svg viewBox="0 0 24 24"><path d="M8 7h3v10H8zm5 0h3v10h-3z"/></svg>':'<svg viewBox="0 0 24 24"><path d="m9 7 8 5-8 5z"/></svg>';}
+    function renderAutoScene(title,subtitle,stageIndex=autoCardStageIndex){autoSceneTitle.textContent=title;autoSceneSubtitle.textContent=subtitle;soothingTitle.textContent=title;soothingSubtitle.textContent=subtitle;soothingStatus.hidden=false;const soothing=stageIndex===4,bed=stageIndex>=4;flexHero.classList.toggle('auto-active',soothing);soothingStatus.classList.toggle('soothing-active',soothing);soothingIcon.classList.toggle('bed-mode',bed);soothingIcon.classList.toggle('rocking',soothing);}
+    function hideAutoScene(){autoSceneTitle.textContent='';autoSceneSubtitle.textContent='';soothingStatus.hidden=true;flexHero.classList.remove('auto-active');soothingStatus.classList.remove('soothing-active');soothingIcon.classList.remove('bed-mode','rocking');}
+    function constrainAutoMetricState(state){const motionLimitText=document.getElementById('motionLimitValue').textContent,volumeLimitText=document.getElementById('volumeLimitValue').textContent,motionLimit=motionLimitText==='Still'?0:(Number(motionLimitText.match(/\d+/)?.[0])||0),volumeLimit=Number(volumeLimitText.match(/\d+/)?.[0])||0,motionMatch=state[0].match(/^(.*?) · Level (\d+)$/),soundMatch=state[1].match(/^(.*?) · (\d+)%$/),curve=motionMatch?.[1]||'Curve 3',requestedLevel=Number(motionMatch?.[2]||0),sound=soundMatch?.[1]||document.getElementById('soothingSoundValue').textContent,requestedVolume=Number(soundMatch?.[2]||0),level=motionLocked?motionLimit:Math.min(requestedLevel,motionLimit),volume=volumeLocked?volumeLimit:Math.min(requestedVolume,volumeLimit);return [`${curve} · ${level===0?'Still':`Level ${level}`}`,`${sound} · ${volume}%`];}
+    function syncRuntimeLocks(){runtimeMotionLock.hidden=!motionLocked;runtimeSoundLock.hidden=!volumeLocked;runtimeMotionLock.classList.toggle('is-visible',motionLocked);runtimeSoundLock.classList.toggle('is-visible',volumeLocked);}
+    function renderAutoMetricState(state){window.clearTimeout(autoMetricRenderTimer);const constrained=constrainAutoMetricState(state);syncRuntimeLocks();runtimeMotion.classList.add('adjusting');runtimeSound.classList.add('adjusting');autoMetricRenderTimer=window.setTimeout(()=>{runtimeMotion.textContent=constrained[0];runtimeSound.textContent=constrained[1];runtimeMotion.classList.remove('adjusting');runtimeSound.classList.remove('adjusting');autoMetricRenderTimer=0;},130);}
+    function startAutoMetricChanges(){autoMetricIndex=0;renderAutoMetricState(autoMetricStates[0]);autoMetricsTimer=window.setInterval(()=>{autoMetricIndex=(autoMetricIndex+1)%autoMetricStates.length;renderAutoMetricState(autoMetricStates[autoMetricIndex]);},900);}
+    function finishAutoCardSequence(){clearAutoCardTimers();autoCardStageIndex=5;renderAutoScene(autoCardStages[5].title,autoCardStages[5].subtitle,5);renderAutoMetricState(['Curve 2 · Level 1','Ocean Waves · 35%']);autoSceneHideTimer=window.setTimeout(()=>{autoCardStageIndex=0;renderAutoScene(autoCardStages[0].title,autoCardStages[0].subtitle,0);autoSceneHideTimer=0;},2800);}
+    function advanceAutoCardStage(){if(autoCardStageIndex===5){finishAutoCardSequence();return;}const stage=autoCardStages[autoCardStageIndex];renderAutoScene(stage.title,stage.subtitle,autoCardStageIndex);if(autoCardStageIndex===4)startAutoMetricChanges();const delay=autoCardStageIndex===4?5000:2800;autoCardSequenceTimer=window.setTimeout(()=>{window.clearInterval(autoMetricsTimer);autoMetricsTimer=0;autoCardStageIndex+=1;advanceAutoCardStage();},delay);}
+    function startAutoCardSequence(){clearAutoCardTimers();setAutoPlayButton(true);autoCardStageIndex=0;advanceAutoCardStage();}
+    function stopAutoCardSequence(){clearAutoCardTimers();setAutoPlayButton(false);hideAutoScene();}
+    function showFlexCard(){stopAutoCardSequence(false);flexHero.classList.remove('auto-running');flexHeroTitle.textContent='Flex Mode';autoRuntime.hidden=true;mainPlay.setAttribute('aria-label','Start Flex Mode');mainPlay.innerHTML='<svg viewBox="0 0 24 24"><path d="m9 7 8 5-8 5z"/></svg>';renderHeroModeSelection('manual');}
+    function showAutoSoothingCard(){playing=false;stopAutoCardSequence(false);flexHero.classList.remove('running');mainPlay.setAttribute('aria-label','Start Auto Soothing');mainPlay.innerHTML='<svg viewBox="0 0 24 24"><path d="m9 7 8 5-8 5z"/></svg>';flexHero.classList.add('auto-running');flexHeroTitle.textContent='Auto Soothing';autoRuntime.hidden=false;renderHeroModeSelection('auto');const curve=document.querySelector('[data-choice="Motion Curve 3"] .choice-title').textContent.replace(/^Motion\s+/,'');const level=document.getElementById('motionLimitValue').textContent;const sound=document.getElementById('soothingSoundValue').textContent;const volume=document.getElementById('volumeLimitValue').textContent;syncRuntimeLocks();renderAutoMetricState([`${curve} · ${level}`,`${sound} · ${volume}`]);}
+    const modeConfirmScrim=document.getElementById('modeConfirmScrim'),modeConfirmTitle=document.getElementById('modeConfirmTitle'),modeConfirmCopy=modeConfirmScrim.querySelector('p'),modeConfirmAccept=document.getElementById('modeConfirmAccept');let pendingModeChange='';
+    function closeModeConfirm(){modeConfirmScrim.classList.remove('show');modeConfirmScrim.setAttribute('aria-hidden','true');pendingModeChange='';}
+    function requestModeChangeConfirmation(direction){pendingModeChange=direction;if(direction==='manual'){modeConfirmTitle.textContent='Turn off Auto Soothing?';modeConfirmCopy.textContent='Auto Soothing is currently running. Turning it off will stop the current soothing session.';modeConfirmAccept.textContent='Stop & Turn Off';}else{modeConfirmTitle.textContent='Switch to Auto Soothing?';modeConfirmCopy.textContent='The crib is currently soothing in Manual mode. Switching will stop the current manual session.';modeConfirmAccept.textContent='Stop & Switch';}modeConfirmScrim.classList.add('show');modeConfirmScrim.setAttribute('aria-hidden','false');}
+    function switchToAutoMode(){autoSoothingEnabled=true;autoSoothingSwitch.classList.add('on');autoSoothingSwitch.setAttribute('aria-checked','true');showAutoSoothingCard();}
+    function switchToManualMode(){autoSoothingEnabled=false;autoSoothingSwitch.classList.remove('on');autoSoothingSwitch.setAttribute('aria-checked','false');stopSoothingSequence();window.clearInterval(restartCountdownTimer);showFlexCard();}
+    heroModeToggle.addEventListener('click',()=>{const switchingToAuto=!flexHero.classList.contains('auto-running');if(switchingToAuto){if(playing)requestModeChangeConfirmation('auto');else switchToAutoMode();return;}if(autoPlaying)requestModeChangeConfirmation('manual');else switchToManualMode();});
+    document.getElementById('modeConfirmCancel').addEventListener('click',closeModeConfirm);
+    modeConfirmAccept.addEventListener('click',()=>{const direction=pendingModeChange;closeModeConfirm();if(direction==='manual')switchToManualMode();else switchToAutoMode();});
+    modeConfirmScrim.addEventListener('click',e=>{if(e.target===modeConfirmScrim)closeModeConfirm();});
+    function renderSoothingStage(index){const stage=soothingStages[index];soothingTitle.textContent=stage.title;soothingSubtitle.textContent=stage.subtitle;soothingStatus.setAttribute('aria-label',`${stage.title}. ${stage.subtitle}`);soothingIcon.classList.toggle('bed-mode',Boolean(stage.bed));soothingIcon.classList.toggle('rocking',Boolean(stage.rocking));if(index===soothingStages.length-1)showAutoSoothingCard();}
+    function stopSoothingSequence(){window.clearTimeout(soothingSequenceTimer);soothingSequenceTimer=0;}
+    function startSoothingSequence(){stopSoothingSequence();window.clearInterval(restartCountdownTimer);if(!autoSoothingEnabled)return;soothingStatus.classList.remove('monitoring-paused');showFlexCard();soothingStatus.hidden=false;let index=0;renderSoothingStage(index);const advance=()=>{if(index>=soothingStages.length-1)return;index+=1;renderSoothingStage(index);if(index<soothingStages.length-1)soothingSequenceTimer=window.setTimeout(advance,2800);};soothingSequenceTimer=window.setTimeout(advance,2800);}
+    function openSettings(){settingsPage.classList.add('open');settingsPage.setAttribute('aria-hidden','false');}
+    function closeSettings(){settingsPage.classList.remove('open');settingsPage.setAttribute('aria-hidden','true');syncRuntimeLocks();if(flexHero.classList.contains('auto-running'))renderAutoMetricState([runtimeMotion.textContent,runtimeSound.textContent]);}
+    document.getElementById('settingsButton').addEventListener('click',openSettings);
+    document.getElementById('settingsBack').addEventListener('click',closeSettings);
+    autoSoothingSwitch.addEventListener('click',e=>{autoSoothingEnabled=e.currentTarget.classList.toggle('on');e.currentTarget.setAttribute('aria-checked',String(autoSoothingEnabled));stopSoothingSequence();window.clearInterval(restartCountdownTimer);soothingStatus.hidden=!autoSoothingEnabled;if(autoSoothingEnabled){soothingStatus.classList.remove('monitoring-paused');renderSoothingStage(0);}else showFlexCard();});
+    document.querySelectorAll('.settings-action').forEach(btn=>btn.addEventListener('click',()=>showToast(btn.dataset.setting)));
+    document.getElementById('deleteDevice').addEventListener('click',()=>showToast('Confirm before removing this device'));
+    const limitSheet=document.getElementById('limitSheet'),limitScrim=document.getElementById('limitScrim'),motionLimitPanel=document.getElementById('motionLimitPanel'),volumeLimitPanel=document.getElementById('volumeLimitPanel'),restartDelayPanel=document.getElementById('restartDelayPanel'),soothingSoundPanel=document.getElementById('soothingSoundPanel'),babyProfilePanel=document.getElementById('babyProfilePanel');
+    const volumeLock=document.getElementById('volumeLock'),volumeLimitHelper=document.getElementById('volumeLimitHelper'),motionLock=document.getElementById('motionLock'),motionLimitHelper=document.getElementById('motionLimitHelper'),volumeRowLock=document.getElementById('volumeRowLock'),motionRowLock=document.getElementById('motionRowLock'); let volumeLocked=false,motionLocked=false;
+    function renderLimitVolumeTrack(){const slider=document.getElementById('limitVolumeSlider'),v=slider.value;slider.style.background=volumeLocked?'#e7e5e6':`linear-gradient(90deg,#b8a4ff 0%,#552c95 ${v}%,#e7e5e6 ${v}%)`;}
+    function renderVolumeLock(){volumeLock.setAttribute('aria-pressed',String(volumeLocked));volumeLock.setAttribute('aria-label',volumeLocked?'Unlock volume':'Lock volume');volumeLock.querySelector('.lock-shackle').setAttribute('d',volumeLocked?'M10.5 14V10.5a5.5 5.5 0 0 1 11 0V14':'M11 14V10.5a5 5 0 0 1 9.2-2.7');volumeRowLock.toggleAttribute('hidden',!volumeLocked);volumeLimitHelper.textContent=volumeLocked?'Auto Soothing will use this exact volume':'Auto Soothing adjusts volume within the allowed range';renderLimitVolumeTrack();syncRuntimeLocks();if(flexHero.classList.contains('auto-running'))renderAutoMetricState([runtimeMotion.textContent,runtimeSound.textContent]);}
+    function renderMotionLock(){const buttons=[...document.querySelectorAll('.limit-level-btn')],selected=Math.max(0,buttons.findIndex(btn=>btn.classList.contains('selected'))),stop=((selected+.5)/buttons.length)*100,track=document.querySelector('.limit-levels');motionLock.setAttribute('aria-pressed',String(motionLocked));motionLock.setAttribute('aria-label',motionLocked?'Unlock motion level':'Lock motion level');motionLock.querySelector('.lock-shackle').setAttribute('d',motionLocked?'M10.5 14V10.5a5.5 5.5 0 0 1 11 0V14':'M11 14V10.5a5 5 0 0 1 9.2-2.7');motionRowLock.toggleAttribute('hidden',!motionLocked);track.style.background=motionLocked?'rgba(36,15,27,.06)':`linear-gradient(90deg,#c8bdff 0%,#a88ceb ${stop}%,rgba(36,15,27,.06) ${stop}%)`;motionLimitHelper.textContent=motionLocked?'Auto Soothing will use this exact motion level':'Auto Soothing adjusts motion up to the selected level';syncRuntimeLocks();if(flexHero.classList.contains('auto-running'))renderAutoMetricState([runtimeMotion.textContent,runtimeSound.textContent]);}
+    function openLimit(type){const motion=type==='motion',volume=type==='volume',delay=type==='delay',sound=type==='sound',baby=type==='baby';document.getElementById('limitTitle').textContent=motion?'Motion Level Limit':volume?'Soothing Sound Volume Limit':delay?'Detection Restart Delay':sound?'Soothing Sound':'Baby Profile';motionLimitPanel.hidden=!motion;volumeLimitPanel.hidden=!volume;restartDelayPanel.hidden=!delay;soothingSoundPanel.hidden=!sound;babyProfilePanel.hidden=!baby;motionLock.hidden=!motion;volumeLock.hidden=!volume;limitSheet.classList.toggle('sound-mode',sound);limitSheet.classList.toggle('baby-mode',baby);if(baby)renderBabyProfilePanel();renderMotionLock();renderVolumeLock();limitSheet.classList.add('open');limitScrim.classList.add('show');limitSheet.setAttribute('aria-hidden','false');}
+    function closeLimit(){limitSheet.classList.remove('open');limitScrim.classList.remove('show');limitSheet.setAttribute('aria-hidden','true');}
+    document.getElementById('motionLimitRow').addEventListener('click',()=>openLimit('motion'));
+    document.getElementById('volumeLimitRow').addEventListener('click',()=>openLimit('volume'));
+    document.getElementById('soothingSoundRow').addEventListener('click',()=>openLimit('sound'));
+    document.getElementById('restartDelayRow').addEventListener('click',()=>openLimit('delay'));
+    document.getElementById('babyProfileRow').addEventListener('click',()=>openLimit('baby'));
+    document.getElementById('limitClose').addEventListener('click',closeLimit);limitScrim.addEventListener('click',closeLimit);
+    volumeLock.addEventListener('click',()=>{volumeLocked=!volumeLocked;renderVolumeLock();});
+    motionLock.addEventListener('click',()=>{motionLocked=!motionLocked;renderMotionLock();});
+    document.querySelectorAll('.limit-level-btn').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.limit-level-btn').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');document.getElementById('motionLimitValue').textContent=btn.textContent==='Still'?'Still':`Level ${btn.textContent}`;renderMotionLock();}));
+    document.querySelectorAll('.restart-delay-btn').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.restart-delay-btn').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');document.getElementById('restartDelayValue').textContent=btn.textContent;}));
+    document.querySelectorAll('.sound-category-chip').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.sound-category-chip').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');}));
+    document.querySelectorAll('.soothing-sound-btn').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.soothing-sound-btn').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');document.getElementById('soothingSoundValue').textContent=btn.querySelector('span').textContent;}));
+    let boundBaby=null;
+    const babyProfileName=document.getElementById('babyProfileName'),babyProfileMeta=document.getElementById('babyProfileMeta'),babyProfileAction=document.getElementById('babyProfileAction'),babyProfileAvatar=document.getElementById('babyProfileAvatar'),babyUnboundState=document.getElementById('babyUnboundState'),babyChooserState=document.getElementById('babyChooserState'),babyBoundState=document.getElementById('babyBoundState');
+    function renderBabyProfileRow(){if(boundBaby){babyProfileName.textContent=boundBaby.name;babyProfileMeta.textContent=`${boundBaby.meta} · Linked to this crib`;babyProfileAction.textContent='Manage';babyProfileAvatar.textContent=boundBaby.name.charAt(0);}else{babyProfileName.textContent='No baby linked';babyProfileMeta.textContent='Link your baby to personalize care and monitoring';babyProfileAction.textContent='Link';babyProfileAvatar.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20c.5-4 2.7-6 6.5-6s6 2 6.5 6M8.5 7.5c-1.2-.7-1.7-1.7-1.4-3M15.5 7.5c1.2-.7 1.7-1.7 1.4-3"/></svg>';}}
+    function showBabyPanelState(state){babyUnboundState.hidden=state!=='unbound';babyChooserState.hidden=state!=='chooser';babyBoundState.hidden=state!=='bound';}
+    function renderBabyProfilePanel(){limitSheet.classList.toggle('baby-bound-mode',Boolean(boundBaby));if(boundBaby){document.getElementById('boundBabyAvatar').textContent=boundBaby.name.charAt(0);document.getElementById('boundBabyName').textContent=boundBaby.name;document.getElementById('boundBabyMeta').textContent=boundBaby.meta;showBabyPanelState('bound');}else showBabyPanelState('unbound');}
+    const referenceBabyNames=['Clara','Selina','Devin'];
+    document.querySelectorAll('.baby-reference-action.profile').forEach((btn,index)=>{btn.dataset.referenceBaby=referenceBabyNames[index];btn.querySelector('strong').textContent=referenceBabyNames[index];});
+    let selectedReferenceBaby={name:'Clara',meta:'2026/02/20'};
+    document.querySelectorAll('.baby-reference-action.profile').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.baby-reference-action.profile').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');selectedReferenceBaby={name:btn.dataset.referenceBaby,meta:btn.dataset.referenceMeta};}));
+    document.getElementById('addReferenceBaby').addEventListener('click',()=>showToast('Add another baby'));
+    document.getElementById('beginBabyBinding').addEventListener('click',()=>{boundBaby=selectedReferenceBaby;renderBabyProfileRow();closeLimit();});
+    document.querySelectorAll('.baby-option').forEach(btn=>btn.addEventListener('click',()=>{boundBaby={name:btn.dataset.babyName,meta:btn.dataset.babyMeta};renderBabyProfileRow();renderBabyProfilePanel();}));
+    document.getElementById('unbindBaby').addEventListener('click',()=>{boundBaby=null;renderBabyProfileRow();renderBabyProfilePanel();});
+    document.getElementById('changeBaby').addEventListener('click',()=>{limitSheet.classList.remove('baby-bound-mode');const profiles=[...document.querySelectorAll('.baby-reference-action.profile')],current=profiles.find(btn=>btn.dataset.referenceBaby===boundBaby?.name);profiles.forEach(btn=>btn.classList.toggle('selected',btn===current));if(current)selectedReferenceBaby={name:current.dataset.referenceBaby,meta:current.dataset.referenceMeta};showBabyPanelState('unbound');});
+    document.getElementById('limitVolumeSlider').addEventListener('input',e=>{const v=e.target.value;renderLimitVolumeTrack();document.getElementById('limitVolumeReadout').textContent=`${v}%`;document.getElementById('volumeLimitValue').textContent=`${v}%`;updateVolumeIcon(document.getElementById('limitVolumeIcon'),v==='0');});
+  </script>
+  <style id="mySwayHistoryEntryStyles">
+    .my-sway-history-entry {
+      width: 100%;
+      min-height: 64px;
+      margin-top: 12px;
+      padding: 12px 16px;
+      border: 1px solid #e2d7f7;
+      border-radius: 18px;
+      background: #fff;
+      color: #2c1838;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      box-shadow: 0 8px 24px rgba(70, 42, 94, .06);
+    }
+    .my-sway-history-entry[hidden] { display: none !important; }
+    .my-sway-history-icon {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: #f4effd;
+      color: #5b2ca3;
+      font-size: 19px;
+    }
+    .my-sway-history-copy {
+      min-width: 0;
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .my-sway-history-copy strong {
+      font-size: 15px;
+      line-height: 1.2;
+      font-weight: 650;
+    }
+    .my-sway-history-copy small {
+      color: #8d8792;
+      font-size: 12px;
+      line-height: 1.25;
+    }
+    .my-sway-history-chevron {
+      color: #6a35ad;
+      font-size: 25px;
+      line-height: 1;
+    }
+  </style>
+  <script id="mySwayHistoryPlacement">
+    (() => {
+      const placeMySwayHistory = () => {
+        const history = document.getElementById('readySwayHistory');
+        const record = document.getElementById('customSwayEntry');
+        if (!history || !record) return;
+
+        history.className = 'my-sway-history-entry';
+        history.setAttribute('aria-label', 'View My Sway history');
+        history.innerHTML = `
+          <span class="my-sway-history-icon" aria-hidden="true">↺</span>
+          <span class="my-sway-history-copy">
+            <strong>My Sway History</strong>
+            <small>View saved recordings</small>
+          </span>
+          <span class="my-sway-history-chevron" aria-hidden="true">›</span>
+        `;
+        record.insertAdjacentElement('afterend', history);
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', placeMySwayHistory, { once: true });
+      } else {
+        placeMySwayHistory();
+      }
+    })();
+  </script>
+<style id="mySwayHistoryPlacementV2">
+  .my-sway-history-entry {
+    width: 100%;
+    min-height: 58px;
+    margin-top: 10px;
+    padding: 10px 14px;
+    border: 1px solid #e2d7f5;
+    border-radius: 16px;
+    background: #fff;
+    color: #4f2799;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    box-shadow: 0 7px 18px rgba(70, 38, 119, .06);
+  }
+  .my-sway-history-entry[hidden] { display: none !important; }
+  .my-sway-history-entry .history-entry-icon {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: #f3edff;
+    font-size: 19px;
+  }
+  .my-sway-history-entry .history-entry-copy {
+    min-width: 0;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .my-sway-history-entry .history-entry-copy strong {
+    font-size: 15px;
+    line-height: 1.2;
+  }
+  .my-sway-history-entry .history-entry-copy small {
+    color: #91899a;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  .my-sway-history-entry .history-entry-chevron {
+    color: #6b35b0;
+    font-size: 22px;
+    line-height: 1;
+  }
+</style>
+<script id="mySwayHistoryPlacementScriptV2">
+  (() => {
+    const placeHistoryEntry = () => {
+      const history = document.getElementById('readySwayHistory');
+      const record = document.getElementById('customSwayEntry');
+      if (!history || !record) return;
+
+      history.className = 'my-sway-history-entry';
+      history.setAttribute('aria-label', 'View My Sway history');
+      history.innerHTML = '<span class="history-entry-icon" aria-hidden="true">◴</span><span class="history-entry-copy"><strong>My Sway History</strong><small>View saved recordings</small></span><span class="history-entry-chevron" aria-hidden="true">›</span>';
+      record.insertAdjacentElement('afterend', history);
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', placeHistoryEntry, { once: true });
+    } else {
+      placeHistoryEntry();
+    }
+  })();
+</script>
+  <style id="removeReadySwayHistory">
+    #readySwayHistory {
+      display: none !important;
+    }
+  </style>
+<style id="mySwayComparisonStyles" data-version="1">
+  .sway-results-list.is-comparison {
+    display: grid;
+    gap: 12px;
+  }
+  .sway-result.sway-current-choice .sway-try.is-running {
+    background: #5b2da0;
+    color: #fff;
+  }
+  .sway-result.sway-new-match::before,
+  .sway-result.sway-current-choice::before {
+    display: inline-flex;
+    width: max-content;
+    margin: 0 0 8px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: #eee5ff;
+    color: #5b2da0;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .sway-result.sway-new-match::before { content: "New match"; }
+  .sway-result.sway-current-choice::before { content: "Current My Sway"; }
+</style>
+<script id="mySwayComparisonLogic">
+(() => {
+  const STORAGE_KEY = 'babyCrib.currentMySway.v3';
+  let previewWarningShown = false;
+
+  const curveCatalog = {
+    1: { number: 1, name: 'Calm Drift', level: 2, description: 'A slower rhythm with slightly longer pauses.' },
+    2: { number: 2, name: 'Soft Flow', level: 1, description: 'A gentle rhythm with an easy, balanced return.' },
+    3: { number: 3, name: 'Gentle Arc', level: 3, description: 'Soft side-to-side motion with a steady return.' },
+    4: { number: 4, name: 'Deep Sway', level: 2, description: 'A wider soothing arc with a calm transition.' },
+    5: { number: 5, name: 'Cozy Sway', level: 2, description: 'A rounded movement with a lighter finish.' }
+  };
+
+  function readStoredCurve() {
+    try {
+      const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      return value && value.number ? value : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function curveFromText(text) {
+    const number = Number((String(text).match(/Curve\s*(\d+)/i) || [])[1]);
+    if (!number) return null;
+    const base = curveCatalog[number] || { number, name: '', level: 3, description: 'A soothing motion based on your recorded rhythm.' };
+    const level = Number((String(text).match(/Level\s*(\d+)/i) || [])[1]) || base.level;
+    return { ...base, level };
+  }
+
+  function inferCurrentCurve() {
+    const stored = readStoredCurve();
+    if (stored) return stored;
+    const saved = document.querySelector('#motionSheet .saved-sway-record');
+    if (!saved) return null;
+    return curveFromText(saved.textContent || '');
+  }
+
+  function resultScreen() {
+    const screen = document.querySelector('#swayFlow .sway-step.sway-results');
+    if (!screen) return null;
+    const style = getComputedStyle(screen);
+    return style.display === 'none' || screen.hidden ? null : screen;
+  }
+
+  function dataForCard(card) {
+    if (card.dataset.curveNumber) {
+      return curveCatalog[Number(card.dataset.curveNumber)] || curveFromText(card.textContent);
+    }
+    return curveFromText(card.textContent || '');
+  }
+
+  function saveButton(screen) {
+    return [...screen.querySelectorAll('button')].find(button => /^save\b/i.test(button.textContent.trim()));
+  }
+
+  function updateSaveButton(screen) {
+    const selected = screen.querySelector('.sway-result.selected');
+    const data = selected && dataForCard(selected);
+    const button = saveButton(screen);
+    if (button && data) {
+      button.textContent = `Save Curve ${data.number}`;
+      button.dataset.selectedCurve = String(data.number);
+    }
+  }
+
+  function selectCard(screen, card) {
+    screen.querySelectorAll('.sway-result').forEach(item => {
+      item.classList.toggle('selected', item === card);
+      item.setAttribute('aria-pressed', item === card ? 'true' : 'false');
+    });
+    if (card.dataset.swayCurve && window.__selectSwayResult) {
+      window.__selectSwayResult(card);
+    }
+    updateSaveButton(screen);
+  }
+
+  function nextDifferentCurve(current) {
+    const demoOrder = [1, 3, 5];
+    const index = demoOrder.indexOf(current.number);
+    return curveCatalog[demoOrder[(index + 1 + demoOrder.length) % demoOrder.length]];
+  }
+
+  function renderRecordedMatch(card, curve) {
+    card.dataset.curveNumber = String(curve.number);
+    card.dataset.swayCurve = `Curve ${curve.number}`;
+    card.dataset.recommendedLevel = `Level ${curve.level}`;
+    const title = card.querySelector('strong');
+    const copy = card.querySelector('p');
+    const level = card.querySelector('.sway-level');
+    if (title) title.textContent = `Curve ${curve.number} · ${curve.name}`;
+    if (copy) copy.textContent = curve.description;
+    if (level) level.textContent = `Recommended · Level ${curve.level}`;
+  }
+
+  function currentCardMarkup(curve) {
+    return `
+      <span class="sway-result-curve" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M2 18c3-17 8 5 12-7s6 6 8-2"/></svg>
+      </span>
+      <strong>Curve ${curve.number} · ${curve.name}</strong>
+      <p>${curve.description}</p>
+      <span class="sway-level">Recommended · Level ${curve.level}</span>
+      <span class="sway-try" role="button" tabindex="0">▶ Preview on crib</span>`;
+  }
+
+  function addCurrentCard(screen, list, current) {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'sway-result sway-current-choice';
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-pressed', 'false');
+    card.dataset.curveNumber = String(current.number);
+    card.dataset.swayCurve = `Curve ${current.number}`;
+    card.dataset.recommendedLevel = `Level ${current.level}`;
+    card.innerHTML = currentCardMarkup(current);
+    list.appendChild(card);
+  }
+
+  function enhanceResults() {
+    const screen = resultScreen();
+    if (!screen) return;
+    const list = screen.querySelector('.sway-results-list');
+    if (!list) return;
+
+    const original = list.querySelector('.sway-result:not(.sway-current-choice)');
+    if (!original) return;
+    const initialMatch = dataForCard(original);
+    if (!initialMatch) return;
+
+    const current = inferCurrentCurve();
+    const matched = current && current.number === initialMatch.number
+      ? nextDifferentCurve(current)
+      : initialMatch;
+    renderRecordedMatch(original, matched);
+
+    const signature = `${matched.number}:${current?.number || 0}`;
+    if (list.dataset.comparisonSignature === signature) {
+      updateSaveButton(screen);
+      return;
+    }
+
+    list.querySelectorAll('.sway-current-choice').forEach(node => node.remove());
+    original.classList.remove('sway-new-match');
+    list.classList.remove('is-comparison');
+    previewWarningShown = false;
+
+    if (current && current.number !== matched.number) {
+      original.classList.add('sway-new-match');
+      original.dataset.curveNumber = String(matched.number);
+      list.classList.add('is-comparison');
+      addCurrentCard(screen, list, current);
+      selectCard(screen, original);
+    } else {
+      original.dataset.curveNumber = String(matched.number);
+      selectCard(screen, original);
+    }
+    list.dataset.comparisonSignature = signature;
+  }
+
+  window.__enhanceSwayResults = enhanceResults;
+
+  document.addEventListener('click', event => {
+    const screen = resultScreen();
+    if (!screen) return;
+
+    const card = event.target.closest('.sway-result');
+    if (card && screen.contains(card)) {
+      const preview = event.target.closest('.sway-try');
+      if (!preview) {
+        selectCard(screen, card);
+      } else if (card.classList.contains('sway-current-choice')) {
+        event.preventDefault();
+        event.stopPropagation();
+        selectCard(screen, card);
+        if (!previewWarningShown) {
+          const confirmed = window.confirm('Preview this motion on the crib? The crib will move. Make sure no baby is inside.');
+          if (!confirmed) return;
+          previewWarningShown = true;
+        }
+        const running = preview.classList.toggle('is-running');
+        screen.querySelectorAll('.sway-try.is-running').forEach(item => {
+          if (item !== preview) {
+            item.classList.remove('is-running');
+            item.textContent = '▶ Preview on crib';
+          }
+        });
+        preview.textContent = running ? '■ Stop preview' : '▶ Preview on crib';
+      }
+      return;
+    }
+
+    const button = event.target.closest('button');
+    if (button && screen.contains(button) && /^save\b/i.test(button.textContent.trim())) {
+      const selected = screen.querySelector('.sway-result.selected');
+      const curve = selected && dataForCard(selected);
+      if (curve) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(curve));
+      }
+    }
+  }, true);
+
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const card = event.target.closest('.sway-current-choice');
+    const screen = resultScreen();
+    if (card && screen && screen.contains(card)) {
+      event.preventDefault();
+      selectCard(screen, card);
+    }
+  });
+
+  window.addEventListener('pageshow', enhanceResults);
+  document.addEventListener('visibilitychange', enhanceResults);
+  requestAnimationFrame(enhanceResults);
+})();
+</script>
+</body>
+</html>
