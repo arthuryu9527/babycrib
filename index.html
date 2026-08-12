@@ -15,8 +15,8 @@
     .status { position:absolute; z-index:3; inset:0 0 auto; height:54px; }
     .time { position:absolute; left:42px; top:23px; font-size:17px; line-height:20px; font-weight:650; }
     .levels { position:absolute; right:31px; top:25px; display:flex; gap:7px; align-items:center; }
-    .levels img { display:block; flex:none; object-fit:contain; }
-    .levels .cell { width:19px; height:12px; } .levels .wifi { width:17px; height:12px; } .levels .battery { width:27px; height:13px; }
+    .levels svg { display:block; flex:none; fill:none; stroke:#1d111c; stroke-linecap:round; stroke-linejoin:round; }
+    .levels .cell { width:19px; height:12px; fill:#1d111c; stroke:none; } .levels .wifi { width:17px; height:12px; stroke-width:1.8; } .levels .battery { width:27px; height:13px; stroke-width:1.5; }
     .header { position:absolute; z-index:3; top:54px; left:0; right:0; height:68px; display:grid; grid-template-columns:64px 1fr 64px; align-items:center; padding:0 16px; }
     .header-title { text-align:center; font-size:17px; font-weight:520; }
     .circle-btn { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.52); transition:.18s ease; }
@@ -130,6 +130,18 @@
     .mode-confirm-scrim.show { opacity:1; visibility:visible; pointer-events:auto; transition-delay:0s; }
     .mode-confirm { width:100%; padding:24px 20px 18px; border-radius:24px; background:#fff; box-shadow:0 20px 55px rgba(36,15,27,.22); text-align:center; transform:translateY(8px) scale(.98); transition:transform .18s ease; }
     .mode-confirm-scrim.show .mode-confirm { transform:translateY(0) scale(1); }
+    .baby-link-guide { position:relative; width:100%; min-height:430px; padding:30px 22px 20px; display:flex; flex-direction:column; align-items:center; border-radius:28px; background:linear-gradient(180deg,#fff 0%,#fbf9ff 100%); box-shadow:0 22px 60px rgba(36,15,27,.24); text-align:center; transform:translateY(8px) scale(.98); transition:transform .2s ease; }
+    .mode-confirm-scrim.show .baby-link-guide { transform:translateY(0) scale(1); }
+    .baby-link-guide-close { position:absolute; top:14px; right:14px; width:38px; height:38px; display:grid; place-items:center; border-radius:50%; color:#24101c; background:#f5f2f5; }
+    .baby-link-guide-close .icon { width:19px; }
+    .baby-link-relation { width:238px; height:142px; margin:13px auto 18px; }
+    .baby-link-relation svg { width:100%; height:100%; overflow:visible; }
+    .baby-link-guide h2 { max-width:265px; margin:0; color:#25102f; font-size:22px; line-height:29px; font-weight:700; letter-spacing:-.35px; }
+    .baby-link-guide p { max-width:282px; margin:10px 0 22px; color:#817981; font-size:13px; line-height:19px; }
+    .baby-link-guide-primary { width:100%; height:48px; margin-top:auto; flex:none; border-radius:24px; color:#fff; background:var(--purple); font-size:15px; font-weight:700; box-shadow:0 8px 18px rgba(85,44,149,.2); }
+    .settings-page.onboarding-baby,.settings-page.onboarding-baby.open { background:transparent; pointer-events:none; transform:none; transition:none; }
+    .settings-page.onboarding-baby .settings-status,.settings-page.onboarding-baby .settings-header,.settings-page.onboarding-baby .settings-scroll,.settings-page.onboarding-baby .settings-home { visibility:hidden; }
+    .settings-page.onboarding-baby .limit-scrim,.settings-page.onboarding-baby .limit-sheet { pointer-events:auto; }
     .mode-confirm h2 { margin:0 0 9px; color:#240f1b; font-size:18px; }
     .mode-confirm p { margin:0 auto 20px; max-width:270px; color:#8e888d; font-size:13px; line-height:19px; }
     .mode-confirm-actions { display:grid; grid-template-columns:1fr 1.25fr; gap:9px; }
@@ -300,6 +312,7 @@
     @keyframes noise-wave { 0%,100%{height:5px}50%{height:14px} }
     .home-indicator { position:absolute; left:50%; bottom:8px; width:144px; height:5px; border-radius:3px; background:#000; transform:translateX(-50%); }
     .settings-page { position:absolute; z-index:20; inset:0; overflow:hidden; background:#f6f6f6; transform:translateX(102%); transition:transform .34s cubic-bezier(.22,.8,.26,1); }
+    .settings-page[hidden] { display:none; }
     .settings-page.open { transform:translateX(0); }
     .settings-status { position:absolute; z-index:2; top:0; left:0; right:0; height:46px; background:#f6f6f6; }
     .settings-status .time { left:32px; top:17px; font-size:15px; }
@@ -435,7 +448,7 @@
 </head>
 <body>
   <main class="phone" aria-label="Baby Crib controls">
-    <div class="status"><span class="time">9:41</span><div class="levels"><img class="cell" src="figma-baby-crib-assets/cellular.svg" alt=""><img class="wifi" src="figma-baby-crib-assets/wifi.svg" alt=""><img class="battery" src="figma-baby-crib-assets/battery.svg" alt=""></div></div>
+    <div class="status"><span class="time">9:41</span><div class="levels" aria-hidden="true"><svg class="cell" viewBox="0 0 19 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5.3" y="5.5" width="3" height="6.5" rx="1"/><rect x="10.7" y="3" width="3" height="9" rx="1"/><rect x="16" width="3" height="12" rx="1"/></svg><svg class="wifi" viewBox="0 0 17 12"><path d="M1 4c4.3-4 10.7-4 15 0M3.8 6.8c2.7-2.5 6.7-2.5 9.4 0M6.7 9.4c1-1 2.6-1 3.6 0"/><circle cx="8.5" cy="11" r=".8" fill="#1d111c" stroke="none"/></svg><svg class="battery" viewBox="0 0 27 13"><rect x=".75" y=".75" width="23" height="11.5" rx="3"/><path d="M25 4.4h1.2v4.2H25"/><rect x="2.6" y="2.6" width="19.3" height="7.8" rx="1.5" fill="#1d111c" stroke="none"/></svg></div></div>
     <header class="header">
       <button class="circle-btn" data-toast="Back"><svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
       <div class="header-title">Baby Crib</div>
@@ -518,7 +531,7 @@
       <div class="home-indicator"></div>
     </section>
     <section class="settings-page" id="settingsPage" aria-hidden="true" aria-label="Settings">
-      <div class="settings-status"><span class="time">9:41</span><div class="levels"><img class="cell" src="figma-baby-crib-assets/cellular.svg" alt=""><img class="wifi" src="figma-baby-crib-assets/wifi.svg" alt=""><img class="battery" src="figma-baby-crib-assets/battery.svg" alt=""></div></div>
+      <div class="settings-status"><span class="time">9:41</span><div class="levels" aria-hidden="true"><svg class="cell" viewBox="0 0 19 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5.3" y="5.5" width="3" height="6.5" rx="1"/><rect x="10.7" y="3" width="3" height="9" rx="1"/><rect x="16" width="3" height="12" rx="1"/></svg><svg class="wifi" viewBox="0 0 17 12"><path d="M1 4c4.3-4 10.7-4 15 0M3.8 6.8c2.7-2.5 6.7-2.5 9.4 0M6.7 9.4c1-1 2.6-1 3.6 0"/><circle cx="8.5" cy="11" r=".8" fill="#1d111c" stroke="none"/></svg><svg class="battery" viewBox="0 0 27 13"><rect x=".75" y=".75" width="23" height="11.5" rx="3"/><path d="M25 4.4h1.2v4.2H25"/><rect x="2.6" y="2.6" width="19.3" height="7.8" rx="1.5" fill="#1d111c" stroke="none"/></svg></div></div>
       <header class="settings-header"><button class="settings-back" id="settingsBack" aria-label="Back"><svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><h1>Settings</h1><span></span></header>
       <div class="settings-scroll">
         <button class="device-card settings-action" data-setting="BS-C1"><img class="device-image" src="figma-baby-crib-assets/smart-crib-transparent.png" alt="Smart baby crib"><span class="device-info"><span class="device-name">BS-C1</span><span class="device-meta">Connected</span></span><i class="settings-chevron"></i></button>
@@ -545,6 +558,7 @@
     <div class="mode-confirm-scrim" id="swayPreviewConfirm" aria-hidden="true"><section class="mode-confirm" role="dialog" aria-modal="true" aria-labelledby="swayPreviewConfirmTitle"><h2 id="swayPreviewConfirmTitle">Preview this motion?</h2><p>The smart crib will physically move during the preview. Make sure no baby is inside the crib before continuing.</p><div class="mode-confirm-actions"><button class="mode-confirm-cancel" id="swayPreviewCancel" type="button">Cancel</button><button class="mode-confirm-accept" id="swayPreviewAccept" type="button">Start Preview</button></div></section></div>
     <div class="mode-confirm-scrim" id="swayDeleteConfirm" aria-hidden="true"><section class="mode-confirm" role="alertdialog" aria-modal="true" aria-labelledby="swayDeleteConfirmTitle" aria-describedby="swayDeleteConfirmCopy"><h2 id="swayDeleteConfirmTitle">Delete this recording?</h2><p id="swayDeleteConfirmCopy">This recording will be permanently removed from My Sway history.</p><div class="mode-confirm-actions"><button class="mode-confirm-cancel" id="swayDeleteCancel" type="button">Keep Recording</button><button class="mode-confirm-danger" id="swayDeleteAccept" type="button">Delete</button></div></section></div>
     <div class="mode-confirm-scrim" id="swayLevelConfirm" aria-hidden="true"><section class="mode-confirm sway-level-confirm" role="dialog" aria-modal="true" aria-labelledby="swayLevelConfirmTitle"><h2 id="swayLevelConfirmTitle">Choose a motion level</h2><p>Your current motion level differs from the recommended level saved with My Sway.</p><div class="sway-level-summary"><span>Current<strong id="swayCurrentLevel">Level 3</strong></span><span>Recommended<strong id="swayRecommendedLevel">Level 2</strong></span></div><div class="mode-confirm-actions"><button class="mode-confirm-cancel" id="useCurrentSwayLevel" type="button">Use Current</button><button class="mode-confirm-accept" id="useRecommendedSwayLevel" type="button">Use Recommended</button></div><label class="sway-level-reminder"><input id="disableSwayLevelReminder" type="checkbox">Don’t remind me again</label></section></div>
+    <div class="mode-confirm-scrim" id="babyLinkGuide" aria-hidden="true"><section class="baby-link-guide" role="dialog" aria-modal="true" aria-labelledby="babyLinkGuideTitle" aria-describedby="babyLinkGuideCopy"><button class="baby-link-guide-close" id="babyLinkGuideClose" type="button" aria-label="Not now"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="baby-link-relation" aria-hidden="true"><svg viewBox="0 0 238 142" fill="none"><defs><linearGradient id="babyLinkGlow" x1="32" y1="18" x2="205" y2="129" gradientUnits="userSpaceOnUse"><stop stop-color="#f6d9ff"/><stop offset="1" stop-color="#ded7ff"/></linearGradient></defs><path d="M77 71h84" stroke="#a98bd6" stroke-width="3" stroke-dasharray="6 7"/><circle cx="119" cy="71" r="17" fill="#fff" stroke="#8a68c4" stroke-width="2"/><path d="m112 71 5 5 10-11" stroke="#6b3aad" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="71" r="39" fill="url(#babyLinkGlow)"/><circle cx="48" cy="61" r="14" fill="#f4d5c9"/><path d="M25 107c3-21 11-31 23-31s21 10 24 31" fill="#fff" stroke="#5e369b" stroke-width="2.5"/><path d="M38 59c2 3 5 4 10 4s8-1 10-4" stroke="#8b5c4d" stroke-width="1.8" stroke-linecap="round"/><rect x="164" y="38" width="56" height="67" rx="12" fill="#fff" stroke="#5e369b" stroke-width="2.5"/><path d="M174 83h36M178 83V60h28v23M182 60v-8h20v8M178 94h28" stroke="#5e369b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M181 105v8M203 105v8" stroke="#5e369b" stroke-width="2.4" stroke-linecap="round"/></svg></div><h2 id="babyLinkGuideTitle">Link Your Baby for Personalized Care</h2><p id="babyLinkGuideCopy">Once linked, we’ll use your baby’s information to provide more personalized care and automatic soothing.</p><button class="baby-link-guide-primary" id="babyLinkGuidePrimary" type="button">Link My Baby</button></section></div>
     <div class="toast" id="toast" role="status"></div>
   </main>
   <script>
@@ -704,7 +718,7 @@
     function renderVolumeLock(){volumeLock.setAttribute('aria-pressed',String(volumeLocked));volumeLock.setAttribute('aria-label',volumeLocked?'Unlock volume':'Lock volume');volumeLock.querySelector('.lock-shackle').setAttribute('d',volumeLocked?'M10.5 14V10.5a5.5 5.5 0 0 1 11 0V14':'M11 14V10.5a5 5 0 0 1 9.2-2.7');volumeRowLock.toggleAttribute('hidden',!volumeLocked);volumeLimitHelper.textContent=volumeLocked?'Auto Soothing will use this exact volume':'Auto Soothing adjusts volume within the allowed range';renderLimitVolumeTrack();syncRuntimeLocks();if(flexHero.classList.contains('auto-running'))renderAutoMetricState([runtimeMotion.textContent,runtimeSound.textContent]);}
     function renderMotionLock(){const buttons=[...document.querySelectorAll('.limit-level-btn')],selected=Math.max(0,buttons.findIndex(btn=>btn.classList.contains('selected'))),stop=((selected+.5)/buttons.length)*100,track=document.querySelector('.limit-levels');motionLock.setAttribute('aria-pressed',String(motionLocked));motionLock.setAttribute('aria-label',motionLocked?'Unlock motion level':'Lock motion level');motionLock.querySelector('.lock-shackle').setAttribute('d',motionLocked?'M10.5 14V10.5a5.5 5.5 0 0 1 11 0V14':'M11 14V10.5a5 5 0 0 1 9.2-2.7');motionRowLock.toggleAttribute('hidden',!motionLocked);track.style.background=motionLocked?'rgba(36,15,27,.06)':`linear-gradient(90deg,#c8bdff 0%,#a88ceb ${stop}%,rgba(36,15,27,.06) ${stop}%)`;motionLimitHelper.textContent=motionLocked?'Auto Soothing will use this exact motion level':'Auto Soothing adjusts motion up to the selected level';syncRuntimeLocks();if(flexHero.classList.contains('auto-running'))renderAutoMetricState([runtimeMotion.textContent,runtimeSound.textContent]);}
     function openLimit(type){const motion=type==='motion',volume=type==='volume',delay=type==='delay',sound=type==='sound',baby=type==='baby';document.getElementById('limitTitle').textContent=motion?'Motion Level Limit':volume?'Soothing Sound Volume Limit':delay?'Detection Restart Delay':sound?'Soothing Sound':'Baby Profile';motionLimitPanel.hidden=!motion;volumeLimitPanel.hidden=!volume;restartDelayPanel.hidden=!delay;soothingSoundPanel.hidden=!sound;babyProfilePanel.hidden=!baby;motionLock.hidden=!motion;volumeLock.hidden=!volume;limitSheet.classList.toggle('sound-mode',sound);limitSheet.classList.toggle('baby-mode',baby);if(baby)renderBabyProfilePanel();renderMotionLock();renderVolumeLock();limitSheet.classList.add('open');limitScrim.classList.add('show');limitSheet.setAttribute('aria-hidden','false');}
-    function closeLimit(){limitSheet.classList.remove('open');limitScrim.classList.remove('show');limitSheet.setAttribute('aria-hidden','true');}
+    function closeLimit(){limitSheet.classList.remove('open');limitScrim.classList.remove('show');limitSheet.setAttribute('aria-hidden','true');if(settingsPage.classList.contains('onboarding-baby'))window.setTimeout(()=>{settingsPage.hidden=true;settingsPage.classList.remove('open','onboarding-baby');settingsPage.setAttribute('aria-hidden','true');void settingsPage.offsetWidth;window.requestAnimationFrame(()=>{settingsPage.hidden=false;});},340);}
     document.getElementById('motionLimitRow').addEventListener('click',()=>openLimit('motion'));
     document.getElementById('volumeLimitRow').addEventListener('click',()=>openLimit('volume'));
     document.getElementById('soothingSoundRow').addEventListener('click',()=>openLimit('sound'));
@@ -727,10 +741,17 @@
     let selectedReferenceBaby={name:'Clara',meta:'2026/02/20'};
     document.querySelectorAll('.baby-reference-action.profile').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.baby-reference-action.profile').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');selectedReferenceBaby={name:btn.dataset.referenceBaby,meta:btn.dataset.referenceMeta};}));
     document.getElementById('addReferenceBaby').addEventListener('click',()=>showToast('Add another baby'));
-    document.getElementById('beginBabyBinding').addEventListener('click',()=>{boundBaby=selectedReferenceBaby;renderBabyProfileRow();closeLimit();});
+    document.getElementById('beginBabyBinding').addEventListener('click',()=>{boundBaby=selectedReferenceBaby;renderBabyProfileRow();closeLimit();window.setTimeout(()=>showToast(`${boundBaby.name} linked successfully`),380);});
     document.querySelectorAll('.baby-option').forEach(btn=>btn.addEventListener('click',()=>{boundBaby={name:btn.dataset.babyName,meta:btn.dataset.babyMeta};renderBabyProfileRow();renderBabyProfilePanel();}));
     document.getElementById('unbindBaby').addEventListener('click',()=>{boundBaby=null;renderBabyProfileRow();renderBabyProfilePanel();});
     document.getElementById('changeBaby').addEventListener('click',()=>{limitSheet.classList.remove('baby-bound-mode');const profiles=[...document.querySelectorAll('.baby-reference-action.profile')],current=profiles.find(btn=>btn.dataset.referenceBaby===boundBaby?.name);profiles.forEach(btn=>btn.classList.toggle('selected',btn===current));if(current)selectedReferenceBaby={name:current.dataset.referenceBaby,meta:current.dataset.referenceMeta};showBabyPanelState('unbound');});
+    const babyLinkGuide=document.getElementById('babyLinkGuide');
+    function closeBabyLinkGuide(){babyLinkGuide.classList.remove('show');babyLinkGuide.setAttribute('aria-hidden','true');}
+    function openOnboardingBabyPicker(){closeBabyLinkGuide();window.setTimeout(()=>{settingsPage.classList.add('onboarding-baby');openSettings();window.requestAnimationFrame(()=>openLimit('baby'));},190);}
+    document.getElementById('babyLinkGuideClose').addEventListener('click',closeBabyLinkGuide);
+    document.getElementById('babyLinkGuidePrimary').addEventListener('click',openOnboardingBabyPicker);
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&babyLinkGuide.classList.contains('show'))closeBabyLinkGuide();});
+    window.requestAnimationFrame(()=>window.requestAnimationFrame(()=>{babyLinkGuide.classList.add('show');babyLinkGuide.setAttribute('aria-hidden','false');}));
     document.getElementById('limitVolumeSlider').addEventListener('input',e=>{const v=e.target.value;renderLimitVolumeTrack();document.getElementById('limitVolumeReadout').textContent=`${v}%`;document.getElementById('volumeLimitValue').textContent=`${v}%`;updateVolumeIcon(document.getElementById('limitVolumeIcon'),v==='0');});
   </script>
   <style id="mySwayHistoryEntryStyles">
