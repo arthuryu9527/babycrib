@@ -33,6 +33,34 @@
     .fullscreen { position:absolute; right:16px; bottom:10px; width:40px; padding:0; }
     .content { position:absolute; z-index:2; top:339px; bottom:0; left:0; right:0; padding:12px 16px 96px; overflow-x:hidden; overflow-y:auto; scrollbar-width:none; }
     .content::-webkit-scrollbar { display:none; }
+    .content[hidden],.camera-content[hidden] { display:none; }
+    .camera-content { position:absolute; z-index:2; top:339px; bottom:0; left:0; right:0; padding:16px 16px 96px; overflow-x:hidden; overflow-y:auto; background:var(--paper); scrollbar-width:none; }
+    .camera-content::-webkit-scrollbar,.care-events::-webkit-scrollbar { display:none; }
+    .camera-tools { height:64px; margin:0 -8px 16px; display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+    .camera-tool { width:56px; height:56px; place-self:center; display:grid; place-items:center; border:1px solid #ded9e0; border-radius:50%; color:#25113d; background:#fff; transition:transform .16s ease,background .16s ease; }
+    .camera-tool:active { transform:scale(.94); background:#f4f0ff; }
+    .camera-tool svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+    .care-log { padding:18px 16px 16px; border-radius:24px; background:#fff; }
+    .care-log-head { display:flex; align-items:flex-start; justify-content:space-between; }
+    .care-log-copy small { display:block; color:#8f8798; font-size:13px; }
+    .care-log-count { display:flex; align-items:baseline; gap:7px; margin-top:5px; }
+    .care-log-count strong { color:#21053e; font:400 40px/1 Georgia,"Times New Roman",serif; }
+    .care-log-count span { font-size:13px; }
+    .smart-care-chip { height:38px; padding:0 14px; display:flex; align-items:center; gap:6px; border:1px solid #ddd2f7; border-radius:20px; color:#5d2ca0; background:#f7f3ff; font-size:12px; }
+    .smart-care-chip svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.7; }
+    .care-events { margin-top:16px; display:flex; gap:12px; overflow-x:auto; scrollbar-width:none; }
+    .care-event { width:140px; flex:none; text-align:left; background:transparent; }
+    .care-event-media { position:relative; width:140px; height:105px; overflow:hidden; border-radius:6px; background:#e8e3e2; }
+    .care-event-media img { width:100%; height:100%; display:block; object-fit:cover; }
+    .care-event-media .event-play { position:absolute; left:50%; top:50%; width:28px; height:28px; display:grid; place-items:center; border-radius:50%; color:#fff; background:rgba(255,255,255,.72); transform:translate(-50%,-50%); }
+    .event-play svg { width:15px; height:15px; fill:currentColor; }
+    .care-event strong { display:block; margin-top:8px; overflow:hidden; color:#25113d; font-size:13px; font-weight:500; text-overflow:ellipsis; white-space:nowrap; }
+    .care-event small { display:block; margin-top:3px; color:#9b949f; font-size:11px; }
+    .camera-links { margin-top:16px; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .camera-link { position:relative; height:104px; padding:16px; display:flex; flex-direction:column; align-items:flex-start; border-radius:24px; color:#5d2ca0; background:#fff; text-align:left; }
+    .camera-link svg { width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+    .camera-link i { position:absolute; align-self:flex-end; width:9px; height:9px; border-top:1.5px solid #8e8790; border-right:1.5px solid #8e8790; transform:rotate(45deg); }
+    .camera-link span { margin-top:auto; font-size:16px; }
     .soothing-status { position:relative; z-index:3; height:68px; margin-top:-12px; margin-bottom:12px; padding:1px; overflow:hidden; border-radius:0 0 24px 24px; background:linear-gradient(105deg,rgba(255,255,255,.98),rgba(233,227,255,.9)); box-shadow:0 16px 28px rgba(66,43,89,.08); animation:status-appear .24s ease both; }
     .soothing-status[hidden] { display:none; }
     .soothing-status::after { content:""; position:absolute; left:58px; right:16px; bottom:9px; height:1.5px; border-radius:2px; background:linear-gradient(90deg,transparent,rgba(76,29,149,.96),#3b0764,rgba(76,29,149,.96),transparent); background-size:48% 100%; animation:scan-line 2.3s linear infinite; }
@@ -457,6 +485,11 @@
       <div class="camera-actions"><button class="glass" id="mute"><svg class="icon" viewBox="0 0 24 24"><path d="M11 5 7 9H4v6h3l4 4zM15 9l6 6m0-6-6 6"/></svg></button><button class="glass" data-toast="Video quality: HD"><span>HD</span><svg class="icon" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></svg></button></div>
       <button class="glass fullscreen" id="fullscreen"><svg class="icon" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M8 21H3v-5m13 5h5v-5"/></svg></button>
     </section>
+    <section class="camera-content" id="cameraContent" aria-label="Camera care log" hidden>
+      <div class="camera-tools"><button class="camera-tool" data-toast="Take a photo" aria-label="Take a photo"><svg viewBox="0 0 24 24"><path d="M4 7h4l1.5-2h5L16 7h4v12H4z"/><circle cx="12" cy="13" r="4"/></svg></button><button class="camera-tool" data-toast="Record video" aria-label="Record video"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="m16 10 5-3v10l-5-3z"/></svg></button><button class="camera-tool" data-toast="Two-way audio" aria-label="Two-way audio"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="13" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3M8 22h8"/></svg></button><button class="camera-tool" data-toast="Sleep screen mode" aria-label="Sleep screen mode"><svg viewBox="0 0 24 24"><path d="M3 4l18 16M5 8v10h14v-6M8 5h11v9M9 18l-2 3M15 18l2 3"/></svg></button><button class="camera-tool" data-toast="Care event detection" aria-label="Care event detection"><svg viewBox="0 0 24 24"><path d="M5 7h4l2-3h5l2 3h1a2 2 0 0 1 2 2v9H3V9a2 2 0 0 1 2-2Z"/><path d="M15 10a4 4 0 1 0 3 4"/></svg></button></div>
+      <section class="care-log"><div class="care-log-head"><div class="care-log-copy"><small>Today’s Care Log</small><div class="care-log-count"><strong>5</strong><span>events</span></div></div><button class="smart-care-chip" data-toast="Smart Care"><svg viewBox="0 0 24 24"><path d="M4 9v9h16V9M7 14v2m5-5v5m5-3v3M18 3v5M15.5 5.5 18 8l2.5-2.5M3 5h9M8 2l4 3-4 3"/></svg><span>Smart Care</span></button></div><div class="care-events"><button class="care-event" data-toast="Prone Sleeping · 17:00"><span class="care-event-media"><img src="figma-baby-crib-assets/source-monitor.png" alt="Sleeping baby"><span class="event-play"><svg viewBox="0 0 24 24"><path d="m8 6 10 6-10 6z"/></svg></span></span><strong>Prone Sleeping</strong><small>17:00</small></button><button class="care-event" data-toast="Crying · 17:00"><span class="care-event-media"><img src="figma-baby-crib-assets/source-monitor.png" alt="Crying event"><span class="event-play"><svg viewBox="0 0 24 24"><path d="m8 6 10 6-10 6z"/></svg></span></span><strong>Crying</strong><small>17:00</small></button><button class="care-event" data-toast="Face Covered · 17:00"><span class="care-event-media"><img src="figma-baby-crib-assets/source-monitor.png" alt="Face covered event"><span class="event-play"><svg viewBox="0 0 24 24"><path d="m8 6 10 6-10 6z"/></svg></span></span><strong>Face Covered</strong><small>17:00</small></button></div></section>
+      <div class="camera-links"><button class="camera-link" data-toast="Playback"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="16" height="13" rx="3"/><path d="m9 8 5 3-5 3M17 18l3 3M20 18l-3 3"/></svg><i></i><span>Playback</span></button><button class="camera-link" data-toast="Album"><svg viewBox="0 0 24 24"><path d="M5 7h4l2-3h5l2 3h1a2 2 0 0 1 2 2v9H3V9a2 2 0 0 1 2-2Z"/><path d="M8 16c2-4 4 1 6-2s3 2 5 0"/></svg><i></i><span>Album</span></button></div>
+    </section>
     <section class="content">
       <section class="hero">
         <h1>Flex Mode</h1>
@@ -482,7 +515,7 @@
       <button class="list-row" data-toast="Timer setting"><span>Timed Power Off</span><span class="row-right"><span>25:00</span><i class="chevron" style="position:static"></i></span></button>
       <div class="list-row"><span>Night Light</span><button class="switch" id="lightSwitch" role="switch" aria-checked="false" aria-label="Night Light"></button></div>
     </section>
-    <nav class="bottom-nav"><button class="nav-btn active" data-toast="Crib controls"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7v10m4-10v10m4-10v10M3 8h14M3 16h14M18 6v12M6 20c3 2 9 2 12 0"/></svg></button><button class="nav-btn" data-toast="Camera"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="10" r="7"/><circle cx="12" cy="10" r="2"/><path d="M12 17v5m-4 0h8"/></svg></button></nav>
+    <nav class="bottom-nav"><button class="nav-btn active" data-page="controls" aria-label="Crib controls"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7v10m4-10v10m4-10v10M3 8h14M3 16h14M18 6v12M6 20c3 2 9 2 12 0"/></svg></button><button class="nav-btn" data-page="camera" aria-label="Camera"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="10" r="7"/><circle cx="12" cy="10" r="2"/><path d="M12 17v5m-4 0h8"/></svg></button></nav>
     <div class="sheet-scrim" id="sheetScrim"></div>
     <section class="motion-sheet" id="motionSheet" aria-hidden="true" aria-label="Soothing Motion settings">
       <button class="sheet-close" id="sheetClose" aria-label="Close"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -569,7 +602,8 @@
     const sw=document.getElementById('lightSwitch'); sw.addEventListener('click',()=>{const on=sw.classList.toggle('on');sw.setAttribute('aria-checked',on);showToast(`Night Light ${on?'on':'off'}`);});
     document.getElementById('mute').addEventListener('click',()=>showToast('Camera audio muted'));
     document.getElementById('fullscreen').addEventListener('click',()=>{const p=document.querySelector('.phone'); if(!document.fullscreenElement) p.requestFullscreen?.(); else document.exitFullscreen?.();});
-    document.querySelectorAll('.nav-btn').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.nav-btn').forEach(n=>n.classList.remove('active'));btn.classList.add('active');}));
+    const controlContent=document.querySelector('.content'),cameraContent=document.getElementById('cameraContent');
+    document.querySelectorAll('.nav-btn').forEach(btn=>btn.addEventListener('click',()=>{const camera=btn.dataset.page==='camera';document.querySelectorAll('.nav-btn').forEach(n=>n.classList.toggle('active',n===btn));controlContent.hidden=camera;cameraContent.hidden=!camera;}));
     const motionSheet=document.getElementById('motionSheet'),sheetScrim=document.getElementById('sheetScrim');
     function openMotionSheet(){motionSheet.classList.add('open');sheetScrim.classList.add('show');motionSheet.setAttribute('aria-hidden','false');}
     function closeMotionSheet(){motionSheet.classList.remove('open');sheetScrim.classList.remove('show');motionSheet.setAttribute('aria-hidden','true');}
